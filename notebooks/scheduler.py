@@ -22,6 +22,7 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from elf.sim import check, load_puzzles, load_submission, write_submission  # noqa: E402
 
 COMP = "santa-2026"
@@ -171,6 +172,18 @@ def tick(a, api, user, P, st):
         elif s in ("ERROR", "CANCELACKNOWLEDGED", "CANCELREQUESTED") and not st["collected"].get(r):
             log("santa run ended with", s, r)
             st["collected"][r] = True
+    # public frontier: shortest program of every recently run public notebook
+    hgain = 0
+    now = time.time()
+    if a.harvest_hours > 0:
+        if st.get("stateless"):
+            due = dt.datetime.now(dt.timezone.utc).hour % int(a.harvest_hours) == 0 and dt.datetime.now(dt.timezone.utc).minute < 30
+        else:
+            due = now - st.get("last_harvest", 0) > a.harvest_hours * 3600
+        if due:
+            from harvest import harvest
+            _, hgain = harvest(api, P, BEST, days=2, pages=2, log=log)
+            st["last_harvest"] = now
     # results pushed by the Colab notebook (private dataset <user>/santa26-elf-colab)
     cdir = os.path.join(ROOT, "work", "colab_out")
     try:
@@ -181,6 +194,7 @@ def tick(a, api, user, P, st):
         pass
     total, gain = merge(P, files + [os.path.join(ROOT, "work/local_best.csv"), os.path.join(ROOT, "data/public_best.csv")])
     log(f"santa total {total} (gain this tick {gain})")
+    gain += hgain
     if gain or not st.get("published"):
         publish_state(api, user, total)
         st["published"] = total
@@ -241,6 +255,7 @@ def main():
     ap.add_argument("--team", default=None)
     ap.add_argument("--tpu", type=int, default=1, help="1: keep one Santa TPU session running")
     ap.add_argument("--tpu-hours", type=float, default=8.5, help="Kaggle TPU sessions stop at 9 h")
+    ap.add_argument("--harvest-hours", type=float, default=3, help="merge public notebook outputs this often (0: off)")
     ap.add_argument("--target-score", type=int, default=0, help="keep going until total <= this (overrides the rank stop)")
     a = ap.parse_args()
 
@@ -271,6 +286,7 @@ def main():
         st.setdefault(k, {})
     if bootstrapped:
         st["published"] = True  # state dataset is already the starting point: publish only on gain
+        st["stateless"] = True
     while True:
         try:
             tick(a, api, user, P, st)

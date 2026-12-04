@@ -2,7 +2,7 @@
 # Local training (Linux / WSL): anneal with 6 cores, starting from our best and from public alternative programs.
 cd "$(dirname "$0")"
 mkdir -p bin work
-[ -x bin/triwalk ] || g++ -O3 -march=native -std=c++20 -o bin/triwalk engines/triwalk.cpp
+[ -x bin/triwalk ] && [ -x bin/wj_anneal ] || bash build_engines.sh
 E=external/santa_pub
 ALTS=()
 for f in $E/ds_tri/frontier_20nov.csv $E/ds_tri/frontier_22nov.csv $E/ds_tri/our_programs.csv \

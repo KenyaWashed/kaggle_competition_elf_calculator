@@ -55,6 +55,34 @@ def parse_results(text):
     return out
 
 
+WJ_STRATEGIES = [("anneal", 1000), ("anneal_seeded", 700), ("incremental_seeded", 700), ("compact_rotate", 300), ("anneal", 700)]
+
+
+def wj_job(p, tapes, rounds, seed):
+    """Input block of Wang Jakie's strategies (engines/wangjakie, Apache-2.0)."""
+    t = sorted(set(p["targets"]))
+    rows = [f"{p['limit']} {p['registers']} {rounds} 0 {seed % 2**32}",
+            " ".join(map(str, (len(p["start"]), *p["start"]))),
+            " ".join(map(str, (len(t), *t))), str(len(tapes))]
+    for tape in tapes:
+        rows.append(str(len(tape)))
+        rows += ["%s %d %d %d" % tuple(x) for x in tape]
+    return "\n".join(rows) + "\n"
+
+
+def parse_wj(text, pid):
+    out = []
+    for line in text.splitlines():
+        tok = line.split()
+        if len(tok) >= 1:
+            try:
+                prog = [[tok[i], int(tok[i + 1]), int(tok[i + 2]), int(tok[i + 3])] for i in range(1, len(tok), 4)]
+            except (ValueError, IndexError):
+                continue
+            out.append((pid, prog))
+    return out
+
+
 def leaderboard_rank_score(comp, rank, exclude_team=None):
     """Score held by `rank`-th place (excluding our own team), via the Kaggle API. None if unavailable."""
     try:
@@ -97,6 +125,8 @@ def main():
     ap.add_argument("--alts", nargs="*", default=[], help="other program files: different start points (lineage diversity)")
     ap.add_argument("--alt-excess", type=int, default=8, help="use alternatives at most this much longer than best")
     ap.add_argument("--alt-prob", type=float, default=0.5)
+    ap.add_argument("--wj-dir", default=os.path.join(here, "bin"), help="folder with wj_<strategy> binaries")
+    ap.add_argument("--wj-prob", type=float, default=0.5, help="share of runs given to Wang Jakie's strategies")
     a = ap.parse_args()
 
     rnd = random.Random(a.seed)
@@ -128,7 +158,10 @@ def main():
     print(f"start total = {total}", flush=True)
 
     lock = threading.Lock()
-    stats = {"runs": 0, "gain": 0, "improved": 0, "invalid": 0, "errors": 0}
+    stats = {"runs": 0, "gain": 0, "improved": 0, "invalid": 0, "errors": 0,
+             "tri_runs": 0, "wj_runs": 0, "gain_tri": 0, "gain_wj": 0}
+    wj = [(s_, n_) for s_, n_ in WJ_STRATEGIES if os.path.exists(os.path.join(a.wj_dir, "wj_" + s_))]
+    print("wj strategies available:", sorted({s_ for s_, _ in wj}), flush=True)
     tries = {k: 0 for k in ids}
     alts = {k: [] for k in ids}  # equal-length variants found while walking
     lineage = {k: [] for k in ids}  # other programs (public alternatives) to start from
@@ -180,19 +213,35 @@ def main():
                     start = r.choice(alts[k])
                 else:
                     start = best[k]
-            cfg = r.choice(CONFIGS)
-            cmd = [a.exe, "--time", str(a.secs), "--seed", str(r.randrange(1, 10**9))] + cfg.split()
+            use_wj = bool(wj) and r.random() < a.wj_prob
+            if use_wj:
+                strat, rounds = r.choice(wj)
+                tapes = [start] + ([best[k]] if start is not best[k] else [])
+                if "seeded" in strat:
+                    extra = [x for x in lineage[k] + alts[k] if x is not start]
+                    r.shuffle(extra)
+                    tapes += extra[:4]
+                cmd = [os.path.join(a.wj_dir, "wj_" + strat)]
+                text = "1\n" + wj_job(P[k], tapes, rounds, r.randrange(1, 2**31))
+                tmo = a.secs * 6 + 300
+            else:
+                cfg = r.choice(CONFIGS)
+                cmd = [a.exe, "--time", str(a.secs), "--seed", str(r.randrange(1, 10**9))] + cfg.split()
+                text = encode(k, P[k], start)
+                tmo = a.secs * 4 + 60
             try:
-                res = subprocess.run(cmd, input=encode(k, P[k], start), capture_output=True, text=True, timeout=a.secs * 4 + 60)
+                res = subprocess.run(cmd, input=text, capture_output=True, text=True, timeout=tmo)
             except subprocess.TimeoutExpired:
                 continue
             with lock:
                 stats["runs"] += 1
+                stats["wj_runs" if use_wj else "tri_runs"] += 1
             if res.returncode:
                 with lock:
                     stats["errors"] += 1
                 continue
-            for pid, prog in parse_results(res.stdout):
+            outs = parse_wj(res.stdout, k) if use_wj else parse_results(res.stdout)
+            for pid, prog in outs:
                 if pid != k:
                     continue
                 ok, _ = check(P[k], prog)
@@ -211,7 +260,9 @@ def main():
                         write_submission(a.best + ".tmp", best, ids)
                         os.replace(a.best + ".tmp", a.best)
                         write_submission(a.submission, best, ids)
-                        print(f"[{time.strftime('%H:%M:%S')}] {k}: -{g} -> {len(prog)}   total {total_now()}", flush=True)
+                        stats["gain_wj" if use_wj else "gain_tri"] += g
+                        print(f"[{time.strftime('%H:%M:%S')}] {k}: -{g} -> {len(prog)}   total {total_now()}"
+                              f"   ({'wj ' + strat if use_wj else 'triwalk'})", flush=True)
                         check_stop()
                     elif len(prog) == len(best[k]) and prog != best[k] and len(alts[k]) < 8:
                         alts[k].append(prog)
@@ -224,7 +275,8 @@ def main():
             time.sleep(60)
             with lock:
                 print(f"[{time.strftime('%H:%M:%S')}] total {total_now()} runs {stats['runs']} improved {stats['improved']} "
-                      f"gain {stats['gain']} invalid {stats['invalid']} errors {stats['errors']}", flush=True)
+                      f"gain {stats['gain']} invalid {stats['invalid']} errors {stats['errors']} | tri {stats['tri_runs']}/{stats['gain_tri']} "
+                      f"wj {stats['wj_runs']}/{stats['gain_wj']}", flush=True)
             if a.stop_rank and time.time() - last_lb > a.lb_every * 60:
                 last_lb = time.time()
                 s = leaderboard_rank_score(a.comp, a.stop_rank, a.team)

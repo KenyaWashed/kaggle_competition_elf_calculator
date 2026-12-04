@@ -10,7 +10,7 @@ import os
 import zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FILES = ["train.py", "elf/__init__.py", "elf/sim.py", "engines/triwalk.cpp"]
+FILES = ["train.py", "elf/__init__.py", "elf/sim.py", "engines/triwalk.cpp", "build_engines.sh"] +     sorted("engines/wangjakie/" + f for f in os.listdir(os.path.join(ROOT, "engines", "wangjakie")) if f.endswith((".cpp", ".inc")))
 SLUG = "santa26-elf-train"
 
 
@@ -46,14 +46,14 @@ for name, text in json.loads(zlib.decompress(base64.b64decode(PAYLOAD))).items()
     os.makedirs(os.path.dirname(f'{SRC}/{name}'), exist_ok=True)
     open(f'{SRC}/{name}', 'w').write(text)
 os.makedirs(f'{SRC}/bin', exist_ok=True)
-subprocess.run(['g++', '-O3', '-march=native', '-std=c++20', '-o', f'{SRC}/bin/triwalk', f'{SRC}/engines/triwalk.cpp'], check=True)
+print(subprocess.run(['bash', f'{SRC}/build_engines.sh'], capture_output=True, text=True).stdout)
 find = lambda n: sorted(glob.glob(f'/kaggle/input/**/{n}', recursive=True))
 puzzles = sorted(find('puzzles.csv'), key=lambda h: not h.endswith('/santa-2026/puzzles.csv'))[0]
 bases = find('best.csv') + find('best_programs.csv')
 print(puzzles, bases, os.cpu_count())""")
     code("""cmd = [sys.executable, f'{SRC}/train.py', '--puzzles', puzzles, '--base', *bases, '--best', f'{W}/best.csv',
        '--submission', f'{W}/submission.csv', '--exe', f'{SRC}/bin/triwalk', '--jobs', str(os.cpu_count()),
-       '--secs', str(SECS), '--hours', str(HOURS), '--shard', SHARD]
+       '--secs', str(SECS), '--hours', str(HOURS), '--shard', SHARD, '--wj-dir', f'{SRC}/bin']
 p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 for line in p.stdout: print(line, end='', flush=True)
 print('exit', p.wait())""")
