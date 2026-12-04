@@ -11,7 +11,7 @@ concurrency:
 jobs:
   tick:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 120   # the daily broad harvest (00 UTC) takes up to ~1 h
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
