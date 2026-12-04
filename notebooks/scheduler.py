@@ -158,7 +158,7 @@ def tick(a, api, user, P, st):
     # collect finished Santa runs once
     files = []
     for r, s in ours.items():
-        if s == "COMPLETE" and not st["collected"].get(r) and st["launched"].get(r, True):
+        if s == "COMPLETE":  # always re-collect: a kernel may have been re-run by hand
             out = os.path.join(ROOT, "work/kaggle_out", r.split("/")[1])
             shutil.rmtree(out, ignore_errors=True)
             os.makedirs(out)

@@ -68,7 +68,7 @@ print('final score (replayed):', score(load_puzzles(puzzles), load_submission(f'
     ds = ["asteriospanoras/santa-2026-elf-programs-and-experiments"] + ([a.state] if a.state else [])
     meta = {"id": f"{a.user}/{a.slug}", "title": a.slug, "code_file": f"{a.slug}.ipynb", "language": "python",
             "kernel_type": "notebook", "is_private": True, "enable_gpu": False, "enable_tpu": a.accel == "tpu",
-            "enable_internet": False, "dataset_sources": ds, "competition_sources": ["santa-2026"],
+            "enable_internet": a.accel == "tpu", "dataset_sources": ds, "competition_sources": ["santa-2026"],
             "kernel_sources": [], "model_sources": []}
     json.dump(meta, open(os.path.join(a.out, "kernel-metadata.json"), "w"), indent=1)
     print("written", a.out)
