@@ -161,7 +161,25 @@ int main(int argc, char** argv) {
                     }
                 }
             }
-            if (verbose) cerr << "S " << P.id << " t=" << tv << " cone=" << cs << " pool=" << n << " L1=" << m1 << " found_k=" << (found ? kf : -1) << "\n";
+            // k = 5: t = X (f) Y with X, Y in C2 = R (f) L1   (meet in the middle over a sorted C2; R12/R13 follow-up)
+            size_t m2 = 0;
+            if (!found && kmax >= 5) {
+                vector<u64> c2; c2.reserve((size_t)n * m1 * 2);
+                for (int r = 0; r < n; r++) for (int q = 0; q < m1; q++) for (int op = 0; op < 4; op++) for (int s = 0; s < 2; s++) {
+                    if (s && (op == 0 || op == 2)) continue;
+                    ll v = s ? ap(op, v1[q], R[r]) : ap(op, R[r], v1[q]); if (v < 0) continue;
+                    if (HR.get(v) >= 0 || H1.get(v) >= 0) continue; c2.push_back((u64)v); }
+                sort(c2.begin(), c2.end()); c2.erase(unique(c2.begin(), c2.end()), c2.end()); m2 = c2.size();
+                auto inC2 = [&](u64 y) { return binary_search(c2.begin(), c2.end(), y); };
+                // provenance of a C2 value: r (f) y, y in L1
+                auto prov = [&](u64 v) { for (int r = 0; r < n; r++) for (int f = 0; f < 6; f++) { ll y = inv(v, R[r], f); if (y <= 0) continue; int q = H1.get(y);
+                        if (q >= 0) { l1ins(q); emit(f, R[r], y, v); return true; } } return false; };
+                for (size_t xi = 0; xi < m2 && !found; xi++) { u64 x = c2[xi];
+                    for (int f = 0; f < 6 && !found; f++) { ll y = inv(tv, x, f); if (y <= 0 || ((f == 0 || f == 3) && (u64)y < x)) continue;   // symmetric forms: each pair once
+                        if (!inC2((u64)y)) continue;
+                        if (prov(x) && ((u64)y == x || prov((u64)y))) { emit(f, x, y, tv); found = true; kf = 5; } else ins.clear(); } }
+            }
+            if (verbose) cerr << "S " << P.id << " C2=" << m2 << " t=" << tv << " cone=" << cs << " pool=" << n << " L1=" << m1 << " found_k=" << (found ? kf : -1) << "\n";
             if (!found) continue;
             // dedupe values computed twice (e.g. the same L1 value used twice)
             vector<tuple<char, u64, u64, u64>> clean; unordered_set<u64> seen(R.begin(), R.end());
