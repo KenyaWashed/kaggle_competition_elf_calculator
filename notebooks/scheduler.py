@@ -182,7 +182,8 @@ def tick(a, api, user, P, st):
             due = now - st.get("last_harvest", 0) > a.harvest_hours * 3600
         if due:
             from harvest import harvest
-            _, hgain = harvest(api, P, BEST, days=2, pages=2, log=log)
+            broad = dt.datetime.now(dt.timezone.utc).hour == 0   # once a day: 60 days, 20 pages (found +2 on 2026-12-04)
+            _, hgain = harvest(api, P, BEST, days=60 if broad else 2, pages=20 if broad else 2, log=log)
             st["last_harvest"] = now
     # results pushed by the Colab notebook (private dataset <user>/santa26-elf-colab)
     cdir = os.path.join(ROOT, "work", "colab_out")

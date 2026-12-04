@@ -107,6 +107,24 @@ an op carries ≤ ~13 bits, so ≥ ~170 ops are needed for an unstructured K, an
 chose K *with* structure. Shift-add MCM works because shifts are free; here they cost an op. The only real freedom is
 the choice of K itself (which factor pair / correction per target), i.e. exactly the space value-set annealing walks.
 
+## R13 – Factor-based forms and target branching (`tools/research/factor_cost.py`, `branching.py`). **Pilots failed.**
+
+* Factor sharing: in scored_0001, 155 divisors ≥ 2^16 of t ∓ c (c = small program values) are shared by 2–5 targets.
+* Cheapest t = X·Y ± c per target by factoring t ∓ c (all divisors), exact cost of X, Y from the program's small pool
+  B (< 2^20, 62 ops), C1 (6 k), C2 (665 k), cost 3/4 by MITM: per target 3–7, mostly 6; total 249 vs best 216; greedy
+  with shared X/Y also 249 (the cheap forms of different targets do not share). Frontier marginal cost is 4.8 per target.
+* Edmonds minimum arborescence over targets (edge = exact ops to derive t_j from t_i plus the small pool):
+  shared 0018 157 vs 108, mixed 0915 199 vs 175. Targets are not derived from each other; they share hidden mid values.
+
+## R14 – Depth-5 cone exchange (`engines/conex.cpp --maxk 5`). **Pilot failed.**
+
+R4 stopped at 4 new instructions. Census (`cone_census.py`): 921 targets have an exclusive cone ≥ 6 (target included),
+worth ≤ 1,229 instructions if each were rebuilt with 5. New shape t = X ∘ Y, X, Y ∈ C2 = pool ∘ (pool ∘ pool), MITM
+over a sorted C2. C2 has only 4–13 M values (2^22–2^24), so C2∘C2 covers ~2^45–2^48, while the big-cone targets are
+2^48–2^60 (48–51 bits: 205; 56–60 bits: 709). scored_0786 (8 targets, 2^58–2^60) and the three puzzles with the most
+48–51-bit big-cone targets (13 targets): **0 hits**, as the count predicts. Depth 6 (C2∘C3) would need C3 ≈ 2^30 values
+(~8 GB) for an expected ~2^-5 hits per target: not worth it.
+
 ## Next ideas (not yet tested)
 
 0. ~~MCM / Hcub re-synthesis of the mid layer~~ (R12, failed) (Voronenko & Püschel 2007): fix each target's final form t = X·Y ± c,
