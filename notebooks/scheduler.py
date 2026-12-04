@@ -216,17 +216,17 @@ def tick(a, api, user, P, st):
 
     # TPU: reserved for Santa (its TPU VM host has many CPU cores); one session, all puzzles
     if a.tpu:
-        tref = f"{user}/{PREFIX}tpu"
+        tref = f"{user}/{PREFIX}tpu2"
         if ours.get(tref) not in ACTIVE:
             others_tpu = [r for r, s in stat.items() if r not in ours and s in ACTIVE and accel(api, r, st) == "tpu"]
-            if not launch(api, user, f"{PREFIX}tpu", "0/1", a.tpu_hours, a.secs, accel="tpu"):
+            if not launch(api, user, f"{PREFIX}tpu2", "0/1", a.tpu_hours, a.secs, accel="tpu"):
                 log("TPU busy (other TPU sessions:", [r.split('/')[1] for r in others_tpu], "): retry next tick")
             else:
               st["collected"][tref] = False
               st["launched"][tref] = True
-              log("launched santa26-elf-tpu", f"{a.tpu_hours} h", "(other TPU sessions:", [r.split('/')[1] for r in others_tpu], ")")
+              log("launched santa26-elf-tpu2", f"{a.tpu_hours} h", "(other TPU sessions:", [r.split('/')[1] for r in others_tpu], ")")
 
-    ours_active = [r for r in ours_active if not r.endswith(f"{PREFIX}tpu")]
+    ours_active = [r for r in ours_active if not r.endswith(f"{PREFIX}tpu2")]
     free = a.max_active - len(others_active) - len(ours_active) - a.reserve
     idle = [i for i in range(a.shards) if ours.get(f"{user}/{PREFIX}s{i}") not in ACTIVE]
     idle.sort(key=lambda i: st["last_launch"].get(str(i), 0))
