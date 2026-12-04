@@ -1,0 +1,6 @@
+# train.py and elf/sim.py need only the standard library.
+# elf/solver.py (from-scratch constructive solver) needs:
+numpy
+numba
+# leaderboard stop rule:
+kaggle

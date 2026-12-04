@@ -1,0 +1,10 @@
+bin/
+work/
+__pycache__/
+*.pyc
+submission.csv
+kaggle.json
+data/puzzles.csv
+data/practice_puzzles.csv
+build/
+external/

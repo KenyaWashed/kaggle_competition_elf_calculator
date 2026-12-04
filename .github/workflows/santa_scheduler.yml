@@ -1,0 +1,28 @@
+# Runs the Kaggle slot scheduler every 30 minutes in the cloud, so no laptop has to stay on.
+# Needs repository secrets KAGGLE_USERNAME and KAGGLE_KEY (Settings -> Secrets and variables -> Actions).
+name: santa-scheduler
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch: {}
+concurrency:
+  group: santa-scheduler
+  cancel-in-progress: false
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q "kaggle>=1.7"
+      - name: scheduler pass
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: python notebooks/scheduler.py tick --target-score 120000
+      - name: log
+        if: always()
+        run: cat work/scheduler.log || true
