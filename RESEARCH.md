@@ -96,9 +96,20 @@ the 24–31-bit layer grows (50 → 102), 35 of them made as sums/differences of
 `P ± v` with `P = X·Y`, X, Y from that layer. So: an additive lattice of mid-scale constants, products of pairs,
 small corrections. Building that layer is a Multiple Constant Multiplication (MCM) problem.
 
+## R12 – MCM / Hcub re-synthesis of the constant layer (`engines/mcm.cpp`, `mcm_split.py`, `mcm_pilot.py`). **Pilot failed.**
+
+Split every program into the target layer (target ops + products that only feed targets) and the constant set K the
+layer reads. scored_0001: layer 54, |K| 76, the program spends 162 ops on K; scored_0018 (shared): |K| 47, 63 ops.
+Hcub-style engine (exact distance 1/2 benefit, joint over all of K): shared 0018 → 71 ops (worse than 63);
+independent 0001 → one build took > 10 min (hundreds of far steps), stopped.
+Why it cannot win with K fixed: K of an independent program is ~76 random-looking 20–50-bit constants ≈ 2,300 bits;
+an op carries ≤ ~13 bits, so ≥ ~170 ops are needed for an unstructured K, and the frontier already pays 162 because it
+chose K *with* structure. Shift-add MCM works because shifts are free; here they cost an op. The only real freedom is
+the choice of K itself (which factor pair / correction per target), i.e. exactly the space value-set annealing walks.
+
 ## Next ideas (not yet tested)
 
-0. **MCM / Hcub re-synthesis of the mid layer** (Voronenko & Püschel 2007): fix each target's final form t = X·Y ± c,
+0. ~~MCM / Hcub re-synthesis of the mid layer~~ (R12, failed) (Voronenko & Püschel 2007): fix each target's final form t = X·Y ± c,
    collect the interface constants {X, Y, c}, rebuild them jointly with Hcub's benefit rule (pick the successor that
    lowers the summed distance of all remaining constants), with the freedom to swap X·Y for any factor pair of t − c.
 
