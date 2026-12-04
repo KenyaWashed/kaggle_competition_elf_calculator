@@ -73,7 +73,34 @@ shared 4). Harvesting 53 recent public notebooks gave 125,225 → **the public h
 Consequences: (1) harvest public outputs every 3 h (scheduler), (2) spend our compute on engines the public
 uses less: Wang Jakie's strategies now get half of all runs (`train.py --wj-prob 0.5`), stats per engine in the log.
 
+## R9 – triwalk restart settings (2026-12-04). **No gain.**
+
+`--reset` (default 5 s: every 5 s the walk restarts from the best set) looked like the reason 300 s runs never leave the
+frontier. 6 hard puzzles (4 independent, 2 mixed) × 400 s × {reset 5, reset 60, annealing cycles `--pu0 0.02 --cycles 3`,
+hot `--T 0.35 --cap 3 --reset 120`}: **0 gains in all 24 runs**; laptop run before it: 431 runs, 0 gains; Kaggle shards 0.
+The public frontier is a deep optimum for value-set annealing whatever the schedule. Annealing runs stopped (laptop,
+Kaggle shards, TPU) until a new method passes its pilot.
+
+## R10 – From-scratch sequential synthesis (`engines/seqsyn.cpp`). **Pilot failed.**
+
+Targets built one by one from an LRU pool (≤ 40 live values) by exact MITM up to cost 6 (pool / C1 = pool∘pool /
+C2 = pool∘C1), else "approximate then fix the residual". scored_0001: 406–411 vs best 216 (~12 per target).
+Reason: with a 40-value pool C1 ≈ 1.9 k and C2 ≈ 90 k values (not ~1 M: overflow, duplicates, small magnitudes),
+far too few for 48-bit targets; cost-6 hits need ~2^48 combinations. Pure per-target search cannot compete.
+
+## R11 – What the leaked top-team programs do differently
+
+Public jumps came from leaks (tkm2261 2026-11-23: +655; Ertuğrul Özer 2026-11-30: +1,288, mostly independent).
+Fingerprint (`shape.py`) of scored_0051 before (279) / after (261): the 16–23-bit layer shrinks (48 → 23 values),
+the 24–31-bit layer grows (50 → 102), 35 of them made as sums/differences of other 24–31-bit values; targets are
+`P ± v` with `P = X·Y`, X, Y from that layer. So: an additive lattice of mid-scale constants, products of pairs,
+small corrections. Building that layer is a Multiple Constant Multiplication (MCM) problem.
+
 ## Next ideas (not yet tested)
+
+0. **MCM / Hcub re-synthesis of the mid layer** (Voronenko & Püschel 2007): fix each target's final form t = X·Y ± c,
+   collect the interface constants {X, Y, c}, rebuild them jointly with Hcub's benefit rule (pick the successor that
+   lowers the summed distance of all remaining constants), with the freedom to swap X·Y for any factor pair of t − c.
 
 1. **Lineage diversity**: anneal from alternative public programs (frontier_20nov/22nov, public_day_ago, our_programs),
    not only from the current best — different basins.
