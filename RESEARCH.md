@@ -65,6 +65,14 @@ combinations; exact MITM only reaches ~2^45. Gains must come from stochastic res
 frontier_22nov, our_programs, public_frontier, public_day_ago; half of the runs start from one of them, and a lineage
 that gets shorter keeps walking from its new state.
 
+## R8 – Our gains vs the public frontier (2026-12-04)
+
+Our own annealing (Kaggle CPU shards + local) took 125,258 → 125,232 (22 puzzles: mixed 13, independent 9,
+shared 4). Harvesting 53 recent public notebooks gave 125,225 → **the public had found every one of our 22 gains**
+(everyone anneals the same frontier with triwalk). Harvest + one extra public program: **125,224**.
+Consequences: (1) harvest public outputs every 3 h (scheduler), (2) spend our compute on engines the public
+uses less: Wang Jakie's strategies now get half of all runs (`train.py --wj-prob 0.5`), stats per engine in the log.
+
 ## Next ideas (not yet tested)
 
 1. **Lineage diversity**: anneal from alternative public programs (frontier_20nov/22nov, public_day_ago, our_programs),
