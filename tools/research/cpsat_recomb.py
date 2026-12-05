@@ -31,12 +31,14 @@ def edges_of(U, st, lim, xi):
 REGS = os.environ.get('CPSAT_REGS') == '1'
 
 
-def solve(p, progs, best, secs, workers, accept=None, rounds=15):
+def solve(p, progs, best, secs, workers, accept=None, rounds=15, extra=None):
     st = set(p['start']); lim = p['limit']; T = set(p['targets']) - st
     U = set(st)
     for prog in progs: U.update(v for *_, v in values(p, prog))
+    base = sorted(U)
+    if extra: U.update(extra[0])   # extra = (new values, their edges (op, a, b, r))
     NS = sorted(U - st); xi = {v: i for i, v in enumerate(NS)}
-    E = edges_of(sorted(U), st, lim, xi)
+    E = edges_of(base, st, lim, xi) + (list(extra[1]) if extra else [])
     m = cp_model.CpModel(); n = len(NS)
     x = [m.NewBoolVar('') for _ in NS]; o = [m.NewIntVar(1, n, '') for _ in NS]
     y = [m.NewBoolVar('') for _ in E]

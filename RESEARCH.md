@@ -125,6 +125,23 @@ over a sorted C2. C2 has only 4–13 M values (2^22–2^24), so C2∘C2 covers ~
 48–51-bit big-cone targets (13 targets): **0 hits**, as the count predicts. Depth 6 (C2∘C3) would need C3 ≈ 2^30 values
 (~8 GB) for an expected ~2^-5 hits per target: not worth it.
 
+## R15 – Exact recombination with CP-SAT (`tools/research/cpsat_recomb.py`, research kernels). **No gain.**
+
+Union of every known program of a puzzle (alts.pkl, median 7 programs), every a ∘ b = r inside it is an edge;
+CP-SAT picks the fewest values that still derive every target, with the best program as hint. 600 s × 8 workers on
+scored_0391/0681/0826/0003/0520: obj = best on all five (bounds 144–179). scored_0018 proved optimal at 108.
+scored_0051 reached 260 vs 261, but none of these value sets fits 48 registers (no-good loop: 270, bound 256).
+Conclusion: our best programs are already locally optimal inside the union of known programs.
+
+## R16 – Common-subexpression injection (Paar / Boyar–Peralta) into exact recombination (`tools/research/cse_inject.py`). **Pilot failed.**
+
+Adds new values w (in no known program) that are one op from the value set and would serve ≥ 2 existing values
+(v = w ∘ c); CP-SAT decides if one shared w replaces several. On the best program alone, 300 top candidates
+(by number of values served): proved OPTIMAL = best on 7 of 8 puzzles (scored_0018/0520/0391/0681/0003/0100/0250);
+scored_0750 99 (bound 95). With 2,000–3,000 candidates (and the full alts union) CP-SAT found nothing in 90–120 s.
+Conclusion: the best programs have no single-op shared value left to exploit. Gains must come from changing
+the value set deeper than one op (new pools, new target forms), not from local re-picking.
+
 ## Next ideas (not yet tested)
 
 0. ~~MCM / Hcub re-synthesis of the mid layer~~ (R12, failed) (Voronenko & Püschel 2007): fix each target's final form t = X·Y ± c,
