@@ -142,6 +142,15 @@ scored_0750 99 (bound 95). With 2,000–3,000 candidates (and the full alts unio
 Conclusion: the best programs have no single-op shared value left to exploit. Gains must come from changing
 the value set deeper than one op (new pools, new target forms), not from local re-picking.
 
+## R17 – Exact recombination of diverse annealing states (GPX-style, `tools/research/gpx.py`, `triwalk --dump`). **Pilot failed.**
+
+Partition crossover (Whitley, GPX for TSP): triwalk `--dump s n` emits distinct value sets of cost ≤ best + s
+seen along the walk (sampled every 97 accepted swaps, `--reset 30`); 10 seeds × 60 s give 450–1,800 states
+(300–1,000 values not in the best). Union of all: CP-SAT too weak (scored_0520: obj 162, bound 83 in 240 s).
+Pairwise (best × each of the 30 most different states, union ~120–215 values): **90/90 pairs proved OPTIMAL = best**
+(scored_0520 162, scored_0391 183, scored_0750 99). The plateau states are equivalent rearrangements; no pair
+of them holds a shorter combination. Consistent with R15/R16: the walk's neighbourhood is exhausted around the best.
+
 ## Next ideas (not yet tested)
 
 0. ~~MCM / Hcub re-synthesis of the mid layer~~ (R12, failed) (Voronenko & Püschel 2007): fix each target's final form t = X·Y ± c,

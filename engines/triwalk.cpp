@@ -450,6 +450,15 @@ struct Engine {
         stRbAcc++; if (!Wn.empty()) stDeepAcc++; int r2 = pruneZeroed(-1); if (net - r2 < 0) { stRbGain++; }
         onState(); return true;
     }
+    int dumpSlack = -1, dumpMax = 0; set<u64> dumpSeen; vector<pair<int, vector<u64>>> dumps;   // --dump: diverse near-best value sets
+    void dumpState() {
+        int c = cost();
+        if (dumpSlack >= 0 && c <= best + dumpSlack && (int)dumps.size() < dumpMax) {
+            vector<u64> v; for (int i = 0; i < nal; i++) if (!isS[al[i]]) v.push_back(val[al[i]]);
+            sort(v.begin(), v.end()); u64 h = 1469598103934665603ULL; for (u64 x : v) h = (h ^ x) * 1099511628211ULL;
+            if (dumpSeen.insert(h).second) dumps.push_back({c, v});
+        }
+    }
     void onState() {
         int c = cost();
         if (c < best) {
@@ -503,6 +512,7 @@ struct Engine {
                 int r = pruneZeroed(s);
                 if (accSince % critFull == 0) r += pruneAll(s);
                 if (r) onState();
+                if (dumpSlack >= 0 && accSince % 97 == 0) dumpState();
                 if (chkEvery > 0 && accSince % chkEvery == 0 && cost() <= best + 1) {   // stay where a 48-register schedule exists
                     vector<array<int, 4>> o2; if (schedule(o2, 1, chkIters)) feasSet = orderedSet(); else { stBack++; loadSet(feasSet); } }
             } else { stUp++; zeroed.clear(); }
@@ -511,11 +521,11 @@ struct Engine {
 };
 
 int main(int argc, char** argv) {
-    double tper = 10, T = 0.25, reset = 5; u64 seed = 1; int cap = 2, verbose = 0, cycles = 1, trace = 0; double pu0 = 0, pu1 = 1e-5, big = 0, rbFrac = 0, deepP = 0;
+    double tper = 10, T = 0.25, reset = 5; u64 seed = 1; int cap = 2, verbose = 0, cycles = 1, trace = 0, dumpS = -1, dumpM = 0; double pu0 = 0, pu1 = 1e-5, big = 0, rbFrac = 0, deepP = 0;
     for (int i = 1; i < argc; i++) { string a = argv[i];
         if (a == "--time") tper = atof(argv[++i]); else if (a == "--seed") seed = atoll(argv[++i]); else if (a == "--T") T = atof(argv[++i]);
         else if (a == "--cap") cap = atoi(argv[++i]); else if (a == "--reset") reset = atof(argv[++i]); else if (a == "--verbose") verbose = 1; else if (a == "--cpu") CPU_CLOCK = true;
-        else if (a == "--pu0") pu0 = atof(argv[++i]); else if (a == "--pu1") pu1 = atof(argv[++i]); else if (a == "--big") big = atof(argv[++i]); else if (a == "--rb") rbFrac = atof(argv[++i]); else if (a == "--deep") deepP = atof(argv[++i]); else if (a == "--cycles") cycles = atoi(argv[++i]); else if (a == "--trace") trace = atoi(argv[++i]); }
+        else if (a == "--pu0") pu0 = atof(argv[++i]); else if (a == "--pu1") pu1 = atof(argv[++i]); else if (a == "--big") big = atof(argv[++i]); else if (a == "--rb") rbFrac = atof(argv[++i]); else if (a == "--deep") deepP = atof(argv[++i]); else if (a == "--cycles") cycles = atoi(argv[++i]); else if (a == "--trace") trace = atoi(argv[++i]); else if (a == "--dump") { dumpS = atoi(argv[++i]); dumpM = atoi(argv[++i]); } }
     ios::sync_with_stdio(false);
     Puzzle p; u64 idx = 0;
     while (readPuzzle(cin, p)) {
@@ -526,7 +536,7 @@ int main(int argc, char** argv) {
         for (auto& x : p.prog) { u64 a = regs[x[1]], b = regs[x[2]], r = x[0] == '+' ? a + b : x[0] == '-' ? a - b : x[0] == '*' ? a * b : (b ? a / b : 0); regs[x[3]] = r; if (!r) bad = true; if (seen.insert(r).second) S.push_back(r); }
         for (u64 t : p.targets) if (!seen.count(t)) bad = true;
         if (bad || S.size() + p.start.size() > MV - 8) { cerr << p.id << " skipped\n"; continue; }
-        E->T = T; E->big = big; E->rbFrac = rbFrac; E->deepP = deepP; E->cap = cap; E->pu0 = pu0; E->pu1 = pu1; E->cycles = cycles; E->trace = trace; E->best = p.prog.size(); E->bestProg = p.prog; E->bestSet = S;
+        E->T = T; E->big = big; E->rbFrac = rbFrac; E->deepP = deepP; E->cap = cap; E->pu0 = pu0; E->pu1 = pu1; E->cycles = cycles; E->trace = trace; E->dumpSlack = dumpS; E->dumpMax = dumpM; E->best = p.prog.size(); E->bestProg = p.prog; E->bestSet = S;
         E->loadSet(S);
         if (!E->closureOK(-1)) { cerr << p.id << " closure-fail\n"; continue; }
         int c0 = E->cost(); E->pruneAll(-1); E->onState();
@@ -539,6 +549,7 @@ int main(int argc, char** argv) {
         if (verbose) cerr << p.id << " prog " << p.prog.size() << " set " << c0 << " tri " << tri0 << " cand " << cand0 << " crit0 " << z << " | prop/s " << (ll)(E->stProp / dt) << " U/s " << (ll)(E->stU / dt) << " swap/s " << (ll)(E->stSwap / dt)
             << " up/s " << (ll)(E->stUp / dt) << " clos/s " << (ll)(E->stClos / dt) << "(" << (ll)(E->stClos2 / dt) << ")" << " rebuilds " << E->stReb << " sched " << E->stSched << " fail " << E->stSchedFail << " rb " << E->stRb << "/" << E->stRbHit << "/" << E->stRbAcc << "/" << E->stRbGain << " rbT " << fixed << setprecision(1) << E->rbTime << " deep " << E->stDeep << "/" << E->stDeepHit << "/" << E->stDeepAcc << " deepT " << E->deepTime << " f " << E->lastF[2] << "," << E->lastF[3] << "," << E->lastF[4] << "," << E->lastF[5] << "," << E->lastF[6] << " back " << E->stBack << " schedT " << fixed << setprecision(2) << E->schedTime << " ->";
         cerr << " " << p.id << " " << p.prog.size() << " -> " << E->best << "\n";
+        for (auto& d : E->dumps) { cout << "S " << p.id << " " << d.first; for (u64 x : d.second) cout << " " << x; cout << "\n"; }
         if (E->best < (int)p.prog.size()) {
             cout << "R " << p.id << " " << p.prog.size() << " " << E->bestProg.size() << "\n";
             for (auto& x : E->bestProg) cout << (char)x[0] << " " << x[1] << " " << x[2] << " " << x[3] << "\n";

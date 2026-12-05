@@ -36,7 +36,8 @@ def solve(p, progs, best, secs, workers, accept=None, rounds=15, extra=None):
     U = set(st)
     for prog in progs: U.update(v for *_, v in values(p, prog))
     base = sorted(U)
-    if extra: U.update(extra[0])   # extra = (new values, their edges (op, a, b, r))
+    if extra: U.update(extra[0])   # extra = (new values, their edges (op, a, b, r)); edges None: all edges inside U
+    if extra and extra[1] is None: base = sorted(U); extra = (extra[0], [])
     NS = sorted(U - st); xi = {v: i for i, v in enumerate(NS)}
     E = edges_of(base, st, lim, xi) + (list(extra[1]) if extra else [])
     m = cp_model.CpModel(); n = len(NS)
