@@ -275,7 +275,7 @@ def main():
     ap.add_argument("--tpu-hours", type=float, default=8.5, help="Kaggle TPU sessions stop at 9 h")
     ap.add_argument("--research", type=int, default=1, help="1: keep the research kernel (new methods) running")
     ap.add_argument("--research-hours", type=float, default=11.0)
-    ap.add_argument("--research-secs", type=float, default=90)
+    ap.add_argument("--research-secs", type=float, default=400)
     ap.add_argument("--harvest-hours", type=float, default=3, help="merge public notebook outputs this often (0: off)")
     ap.add_argument("--target-score", type=int, default=0, help="keep going until total <= this (overrides the rank stop)")
     a = ap.parse_args()
