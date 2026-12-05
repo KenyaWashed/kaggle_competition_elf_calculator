@@ -146,8 +146,18 @@ def launch(api, user, slug, shard, hours, secs, accel="cpu"):
     return True
 
 
+def launch_research(api, user, hours, secs):
+    slug = f"{PREFIX}research"; out = os.path.join(ROOT, "build", slug)
+    subprocess.run([sys.executable, os.path.join(ROOT, "notebooks/make_research_kernel.py"), "--user", user,
+                    "--state", f"{user}/{STATE}", "--alts", f"{user}/santa26-elf-alts", "--hours", str(hours),
+                    "--secs", str(secs), "--out", out], check=True, capture_output=True)
+    res = api.kernels_push(out); err = getattr(res, "error", None)
+    if err: log("push refused", slug, ":", err); return False
+    return True
+
+
 def tick(a, api, user, P, st):
-    refs = set(recent_kernels(api)) | {f"{user}/{PREFIX}s{i}" for i in range(a.shards)} | {f"{user}/{LEGACY}"}
+    refs = set(recent_kernels(api)) | {f"{user}/{PREFIX}s{i}" for i in range(a.shards)} | {f"{user}/{LEGACY}", f"{user}/{PREFIX}research"}
     stat = {r: status_of(api, r) for r in refs}
     ours = {r: s for r, s in stat.items() if r.split("/")[1].startswith(PREFIX)}
     others_active = [r for r, s in stat.items() if r not in ours and s in ACTIVE and accel(api, r, st) == "cpu"]
@@ -229,6 +239,13 @@ def tick(a, api, user, P, st):
 
     ours_active = [r for r in ours_active if not r.endswith(f"{PREFIX}tpu2")]
     free = a.max_active - len(others_active) - len(ours_active) - a.reserve
+    # research kernel (new methods, CP-SAT recombination): always one running while a slot is free
+    rref = f"{user}/{PREFIX}research"
+    if a.research and ours.get(rref) not in ACTIVE:
+        if free > 0 and launch_research(api, user, a.research_hours, a.research_secs):
+            free -= 1; st["collected"][rref] = False; log("launched", rref.split("/")[1], f"{a.research_hours} h")
+        elif free <= 0:
+            log("research kernel waiting for a free slot")
     idle = [i for i in range(a.shards) if ours.get(f"{user}/{PREFIX}s{i}") not in ACTIVE]
     idle.sort(key=lambda i: st["last_launch"].get(str(i), 0))
     for i in idle[:max(0, free)]:
@@ -256,6 +273,9 @@ def main():
     ap.add_argument("--team", default=None)
     ap.add_argument("--tpu", type=int, default=1, help="1: keep one Santa TPU session running")
     ap.add_argument("--tpu-hours", type=float, default=8.5, help="Kaggle TPU sessions stop at 9 h")
+    ap.add_argument("--research", type=int, default=1, help="1: keep the research kernel (new methods) running")
+    ap.add_argument("--research-hours", type=float, default=11.0)
+    ap.add_argument("--research-secs", type=float, default=90)
     ap.add_argument("--harvest-hours", type=float, default=3, help="merge public notebook outputs this often (0: off)")
     ap.add_argument("--target-score", type=int, default=0, help="keep going until total <= this (overrides the rank stop)")
     a = ap.parse_args()
