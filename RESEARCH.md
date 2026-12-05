@@ -151,6 +151,23 @@ Pairwise (best × each of the 30 most different states, union ~120–215 values)
 (scored_0520 162, scored_0391 183, scored_0750 99). The plateau states are equivalent rearrangements; no pair
 of them holds a shorter combination. Consistent with R15/R16: the walk's neighbourhood is exhausted around the best.
 
+## R18 – 100-method staged screen (`METHODS.md`, `tools/screen/`). **0 gains.**
+
+100 methods screened on paper (R1–R17, `fstats.py`: limit headroom is only ~1 bit, so every overshoot-and-divide
+idea is out); 10 small tests on 4 polished puzzles and 4 still-moving mixed puzzles; 5 deeper tests:
+plateau-state cone exchange, target-drop relaxation, ruin & recreate (3 and 6 targets), exact add-2/drop-3
+(CP-SAT 25 min: 0750 bound 78, 0520 bound 122, obj = best), hot / scale-biased / rebuild / deep triwalk,
+1-hour runs on the worst-residual puzzles (0848, 0917, 0645, 0001). Every kick and relaxation returned to exactly
+the current best. Cost model (`leakshape.py`): ops/target = 0.47 + 0.129·bits (independent), ~7.75 bits per
+instruction, the same whether or not a program has the leak shape t = X·Y ± c.
+
+## R19 – Shared multiplier by simultaneous Diophantine approximation (`tools/screen/r18_dioph.py`). **Pilot failed.**
+
+Two targets share a big M when t_i = q_i·M + r_i, t_j = q_j·M + r_j with q from the program and r < 2^31, i.e.
+|t_j·q_i − t_i·q_j| < q_i·2^31 (continued-fraction / LLL condition). Pairs of targets × pairs of program values
+< 2^32: scored_0848 0 hits in 4.6 M, scored_0001 0 in 2.2 M, scored_0917 12 in 1.7 M (below chance), and each
+hit would still need r_i, r_j (31 bits) built: no hidden shared multipliers to exploit.
+
 ## Next ideas (not yet tested)
 
 0. ~~MCM / Hcub re-synthesis of the mid layer~~ (R12, failed) (Voronenko & Püschel 2007): fix each target's final form t = X·Y ± c,
