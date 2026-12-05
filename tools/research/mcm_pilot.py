@@ -23,18 +23,19 @@ def alloc(p, ops):
         prog.append([op, ra, rb, d]); loc[v] = d; have.add(v)
         if last.get(v, -1) <= k: free.append(d)
     return prog
-secs = sys.argv[1]
-P = load_puzzles('data/puzzles.csv'); S = load_submission('work/best.csv')
-tot = 0
-for k in sys.argv[2:]:
-    p = P[k]; K, layer, kcost = split(p, S[k])
-    inp = f"{k} {p['limit']} {len(p['start'])} {' '.join(map(str, p['start']))} {len(K)} {' '.join(map(str, sorted(K)))}\n"
-    r = subprocess.run(['bin/mcm', '--time', secs, '--sample', '8'], input=inp, capture_output=True, text=True)
-    lines = r.stdout.split('\n')
-    if not lines[0].startswith('M'): print(k, 'no result', r.stderr[-200:]); continue
-    n = int(lines[0].split()[2]); steps = []
-    for ln in lines[1:1 + n]:
-        op, a, b, v = ln.split(); steps.append((op, int(a), int(b), int(v)))
-    prog = alloc(p, steps + list(layer))
-    ok = check(p, prog) if prog else (False, 'regs')
-    print(k, 'K', len(K), 'cost(K) now', kcost, 'mcm', n, '| program', len(prog) if prog else None, 'best', len(S[k]), ok, r.stderr.strip(), flush=True)
+if __name__ == '__main__':
+    secs = sys.argv[1]
+    P = load_puzzles('data/puzzles.csv'); S = load_submission('work/best.csv')
+    tot = 0
+    for k in sys.argv[2:]:
+        p = P[k]; K, layer, kcost = split(p, S[k])
+        inp = f"{k} {p['limit']} {len(p['start'])} {' '.join(map(str, p['start']))} {len(K)} {' '.join(map(str, sorted(K)))}\n"
+        r = subprocess.run(['bin/mcm', '--time', secs, '--sample', '8'], input=inp, capture_output=True, text=True)
+        lines = r.stdout.split('\n')
+        if not lines[0].startswith('M'): print(k, 'no result', r.stderr[-200:]); continue
+        n = int(lines[0].split()[2]); steps = []
+        for ln in lines[1:1 + n]:
+            op, a, b, v = ln.split(); steps.append((op, int(a), int(b), int(v)))
+        prog = alloc(p, steps + list(layer))
+        ok = check(p, prog) if prog else (False, 'regs')
+        print(k, 'K', len(K), 'cost(K) now', kcost, 'mcm', n, '| program', len(prog) if prog else None, 'best', len(S[k]), ok, r.stderr.strip(), flush=True)
