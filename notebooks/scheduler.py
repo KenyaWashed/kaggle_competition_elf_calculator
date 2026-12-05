@@ -146,18 +146,19 @@ def launch(api, user, slug, shard, hours, secs, accel="cpu"):
     return True
 
 
-def launch_research(api, user, hours, secs):
-    slug = f"{PREFIX}research"; out = os.path.join(ROOT, "build", slug)
+def launch_research(api, user, hours, secs, slug=f"{PREFIX}research", shard="0/2", accel="cpu"):
+    out = os.path.join(ROOT, "build", slug)
     subprocess.run([sys.executable, os.path.join(ROOT, "notebooks/make_research_kernel.py"), "--user", user,
                     "--state", f"{user}/{STATE}", "--alts", f"{user}/santa26-elf-alts", "--hours", str(hours),
-                    "--secs", str(secs), "--out", out], check=True, capture_output=True)
+                    "--secs", str(secs), "--out", out, "--slug", slug, "--shard", shard, "--accel", accel],
+                   check=True, capture_output=True)
     res = api.kernels_push(out); err = getattr(res, "error", None)
     if err: log("push refused", slug, ":", err); return False
     return True
 
 
 def tick(a, api, user, P, st):
-    refs = set(recent_kernels(api)) | {f"{user}/{PREFIX}s{i}" for i in range(a.shards)} | {f"{user}/{LEGACY}", f"{user}/{PREFIX}research"}
+    refs = set(recent_kernels(api)) | {f"{user}/{PREFIX}s{i}" for i in range(a.shards)} | {f"{user}/{LEGACY}", f"{user}/{PREFIX}research", f"{user}/{PREFIX}rtpu"}
     stat = {r: status_of(api, r) for r in refs}
     ours = {r: s for r, s in stat.items() if r.split("/")[1].startswith(PREFIX)}
     others_active = [r for r, s in stat.items() if r not in ours and s in ACTIVE and accel(api, r, st) == "cpu"]
@@ -225,19 +226,15 @@ def tick(a, api, user, P, st):
     if st.get("stopped"):
         return
 
-    # TPU: reserved for Santa (its TPU VM host has many CPU cores); one session, all puzzles
-    if a.tpu:
-        tref = f"{user}/{PREFIX}tpu2"
-        if ours.get(tref) not in ACTIVE:
-            others_tpu = [r for r, s in stat.items() if r not in ours and s in ACTIVE and accel(api, r, st) == "tpu"]
-            if not launch(api, user, f"{PREFIX}tpu2", "0/1", a.tpu_hours, a.secs, accel="tpu"):
-                log("TPU busy (other TPU sessions:", [r.split('/')[1] for r in others_tpu], "): retry next tick")
-            else:
-              st["collected"][tref] = False
-              st["launched"][tref] = True
-              log("launched santa26-elf-tpu2", f"{a.tpu_hours} h", "(other TPU sessions:", [r.split('/')[1] for r in others_tpu], ")")
+    # TPU: reserved for Santa (its TPU VM host has many CPU cores): research kernel, the other half of the puzzles
+    tref = f"{user}/{PREFIX}rtpu"
+    if a.tpu and ours.get(tref) not in ACTIVE:
+        if launch_research(api, user, a.tpu_hours, a.research_secs, slug=f"{PREFIX}rtpu", shard="1/2", accel="tpu"):
+            st["collected"][tref] = False; log("launched santa26-elf-rtpu (TPU research)", f"{a.tpu_hours} h")
+        else:
+            log("TPU busy: retry next tick")
 
-    ours_active = [r for r in ours_active if not r.endswith(f"{PREFIX}tpu2")]
+    ours_active = [r for r in ours_active if not r.endswith((f"{PREFIX}tpu2", f"{PREFIX}rtpu"))]
     free = a.max_active - len(others_active) - len(ours_active) - a.reserve
     # research kernel (new methods, CP-SAT recombination): always one running while a slot is free
     rref = f"{user}/{PREFIX}research"

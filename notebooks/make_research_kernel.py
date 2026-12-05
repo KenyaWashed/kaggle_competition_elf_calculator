@@ -23,6 +23,8 @@ def main():
     ap.add_argument("--secs", type=float, default=90)
     ap.add_argument("--slug", default=SLUG)
     ap.add_argument("--out", default="")
+    ap.add_argument("--shard", default="0/1", help="i/n: only puzzles with index %% n == i")
+    ap.add_argument("--accel", choices=["cpu", "tpu"], default="cpu", help="tpu: TPU VM, used for its many host CPU cores")
     a = ap.parse_args()
     out = a.out or os.path.join(ROOT, "build", a.slug)
     blob = {f: open(os.path.join(ROOT, f), encoding="utf-8").read() for f in FILES}
@@ -32,7 +34,7 @@ def main():
     code = lambda s: cells.append({"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [], "source": s})
     md("# Santa 2026 – exact recombination research run\nCP-SAT picks the smallest set of values, out of every known "
        "program of a puzzle, that still derives all targets; shorter programs are re-scheduled into 48 registers and replayed.")
-    code(f"HOURS = {a.hours}\nSECS = {a.secs}\nPAYLOAD = '{payload}'")
+    code(f"HOURS = {a.hours}\nSECS = {a.secs}\nSHARD = '{a.shard}'\nPAYLOAD = '{payload}'")
     code("""import os, sys, glob, json, zlib, base64, subprocess, time, pickle, random
 subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'ortools'], check=False)
 W = '/kaggle/working'; SRC = '/tmp/elf'
@@ -49,7 +51,8 @@ for f in find('best.csv'):
         if k in P and check(P[k], v)[0] and (k not in S or len(v) < len(S[k])): S[k] = v
 alts = pickle.load(open(find('alts.pkl')[0], 'rb')) if find('alts.pkl') else {}
 print('puzzles', len(P), 'best', sum(len(S[k]) for k in P), 'alts', sum(len(v) for v in alts.values()), 'cpus', os.cpu_count(), flush=True)""")
-    code("""t_end = time.time() + HOURS * 3600; ids = list(P); random.shuffle(ids)
+    code("""t_end = time.time() + HOURS * 3600; si, sn = map(int, SHARD.split('/'))
+ids = [k for j, k in enumerate(sorted(P)) if j % sn == si]; random.shuffle(ids)
 ids.sort(key=lambda k: -len(alts.get(k, [])))   # most alternative programs first: most room to recombine
 log = open(f'{W}/research_log.csv', 'w'); log.write('utc,id,best,obj,bound,status,result\\n'); gain = 0
 write_submission(f'{W}/best.csv', S, sorted(P)); write_submission(f'{W}/submission.csv', S, sorted(P))
@@ -77,7 +80,7 @@ print('done, gain', gain, 'score', sum(len(S[q]) for q in P))""")
     json.dump(nb, open(os.path.join(out, f"{a.slug}.ipynb"), "w", encoding="utf-8"))
     ds = [d for d in (a.state, a.alts) if d]
     meta = {"id": f"{a.user}/{a.slug}", "title": a.slug, "code_file": f"{a.slug}.ipynb", "language": "python",
-            "kernel_type": "notebook", "is_private": True, "enable_gpu": False, "enable_tpu": False,
+            "kernel_type": "notebook", "is_private": True, "enable_gpu": False, "enable_tpu": a.accel == "tpu",
             "enable_internet": True, "dataset_sources": ds, "competition_sources": ["santa-2026"],
             "kernel_sources": [], "model_sources": []}
     json.dump(meta, open(os.path.join(out, "kernel-metadata.json"), "w"), indent=1)
