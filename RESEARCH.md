@@ -168,6 +168,15 @@ Two targets share a big M when t_i = q_i·M + r_i, t_j = q_j·M + r_j with q fro
 < 2^32: scored_0848 0 hits in 4.6 M, scored_0001 0 in 2.2 M, scored_0917 12 in 1.7 M (below chance), and each
 hit would still need r_i, r_j (31 bits) built: no hidden shared multipliers to exploit.
 
+## R20 – Cross-puzzle value library and target chaining (`tools/screen/r20_xpuzzle.py`, `r20_tchain.py`). **Pilot failed.**
+
+Library: reuse intermediates of other puzzles' best programs. Start pairs are distinct in 959 of 1000 puzzles
+(e.g. (7, 31)), no target appears in any other puzzle, and only 5–15 of a program's 100–260 values occur
+elsewhere (all small): nothing to transplant. Chaining: targets built from another target are 7.6 % (independent),
+5.1 % (mixed), 6.1 % (shared), 15.3 % (multiplicative). A forced sorted chain t_(i+1) = t_i ± δ_i only shortens δ
+to ~41.8 bits (28 targets in 2^46.6), saving ~0.6 op per target while the chain step costs 1 op: a net loss, so
+the annealer is right to avoid it. Production meanwhile: 125,179 → 125,158.
+
 ## Next ideas (not yet tested)
 
 0. ~~MCM / Hcub re-synthesis of the mid layer~~ (R12, failed) (Voronenko & Püschel 2007): fix each target's final form t = X·Y ± c,
