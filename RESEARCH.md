@@ -177,6 +177,16 @@ elsewhere (all small): nothing to transplant. Chaining: targets built from anoth
 to ~41.8 bits (28 targets in 2^46.6), saving ~0.6 op per target while the chain step costs 1 op: a net loss, so
 the annealer is right to avoid it. Production meanwhile: 125,179 → 125,158.
 
+## R21 – Residual-guided compute allocation (`tools/screen/r21_residual.py`). **Signal, but pilot gave no gain.**
+
+Fit ops/target = a + b·bits per family, rank puzzles by residual (ops above the fit), and see where the last
+harvest (best_before_harvest → best) gained. Gain by residual quartile, low → high: mixed 1 / 10 / 11 / 17,
+shared 0 / 2 / 3 / 6, independent 11 / 8 / 10 / 3 (no signal), multiplicative 0 everywhere. Light pilot: 300 s
+triwalk (WSL, one seed) on the 6 highest-residual and 6 lowest-residual mixed/shared puzzles: 0 gains in both
+groups. Production gains come from long Kaggle runs; a single 5-minute run is too small to tell them apart.
+Possible use, not applied: in the annealing shards, put multiplicative puzzles (0 gains) at the back and the
+high-residual mixed/shared puzzles at the front. Score 125,150.
+
 ## Next ideas (not yet tested)
 
 0. ~~MCM / Hcub re-synthesis of the mid layer~~ (R12, failed) (Voronenko & Püschel 2007): fix each target's final form t = X·Y ± c,
