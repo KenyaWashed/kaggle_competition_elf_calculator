@@ -184,8 +184,9 @@ harvest (best_before_harvest â†’ best) gained. Gain by residual quartile, low â†
 shared 0 / 2 / 3 / 6, independent 11 / 8 / 10 / 3 (no signal), multiplicative 0 everywhere. Light pilot: 300 s
 triwalk (WSL, one seed) on the 6 highest-residual and 6 lowest-residual mixed/shared puzzles: 0 gains in both
 groups. Production gains come from long Kaggle runs; a single 5-minute run is too small to tell them apart.
-Possible use, not applied: in the annealing shards, put multiplicative puzzles (0 gains) at the back and the
-high-residual mixed/shared puzzles at the front. Score 125,150.
+Applied (2026-12-06, user's choice): `data/priority.csv` (`tools/screen/r21_priority.py`) multiplies train.py's
+sampling weight per puzzle: mixed/shared residual quartiles 0.5 / 1 / 1.5 / 2.5, multiplicative and tiny 0.2,
+independent 1. Shipped in the annealing kernel payload; research kernels unchanged. Regenerate after big harvests.
 
 ## Next ideas (not yet tested)
 

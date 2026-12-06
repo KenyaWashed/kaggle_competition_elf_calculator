@@ -127,6 +127,8 @@ def main():
     ap.add_argument("--alt-prob", type=float, default=0.5)
     ap.add_argument("--wj-dir", default=os.path.join(here, "bin"), help="folder with wj_<strategy> binaries")
     ap.add_argument("--wj-prob", type=float, default=0.5, help="share of runs given to Wang Jakie's strategies")
+    ap.add_argument("--priority", default=os.path.join(here, "data/priority.csv"),
+                    help="id,weight csv: extra sampling weight per puzzle (R21 residual-guided allocation); missing = 1")
     a = ap.parse_args()
 
     rnd = random.Random(a.seed)
@@ -195,10 +197,16 @@ def main():
         check_stop()
 
     pool = [k for k in ids if int(k.split("_")[-1]) % sn == si and len(best[k]) >= a.min_len]
+    prio = {}
+    if a.priority and os.path.exists(a.priority):
+        for line in open(a.priority).read().split()[1:]:
+            k, v = line.split(",")
+            prio[k] = float(v)
+        print(f"priority weights from {a.priority}: {len(prio)}", flush=True)
 
     def pick():
         # favour long programs (more room) and puzzles tried less often
-        w = [(len(best[k]) ** 1.5) / (1 + tries[k]) ** 0.5 for k in pool]
+        w = [prio.get(k, 1.0) * (len(best[k]) ** 1.5) / (1 + tries[k]) ** 0.5 for k in pool]
         return rnd.choices(pool, weights=w)[0]
 
     def worker(wid):

@@ -10,7 +10,7 @@ import os
 import zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FILES = ["train.py", "elf/__init__.py", "elf/sim.py", "engines/triwalk.cpp", "build_engines.sh"] +     sorted("engines/wangjakie/" + f for f in os.listdir(os.path.join(ROOT, "engines", "wangjakie")) if f.endswith((".cpp", ".inc")))
+FILES = ["train.py", "elf/__init__.py", "elf/sim.py", "engines/triwalk.cpp", "build_engines.sh", "data/priority.csv"] +     sorted("engines/wangjakie/" + f for f in os.listdir(os.path.join(ROOT, "engines", "wangjakie")) if f.endswith((".cpp", ".inc")))
 SLUG = "santa26-elf-train"
 
 
