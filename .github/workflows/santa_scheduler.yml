@@ -22,7 +22,7 @@ jobs:
         env:
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
-        run: python notebooks/scheduler.py tick --target-score 120000 --shards 0 --tpu 1
+        run: python notebooks/scheduler.py tick --target-score 120000 --shards 1 --tpu 1
       - name: log
         if: always()
         run: cat work/scheduler.log || true
