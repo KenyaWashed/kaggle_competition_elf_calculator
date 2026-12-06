@@ -188,6 +188,15 @@ Applied (2026-12-06, user's choice): `data/priority.csv` (`tools/screen/r21_prio
 sampling weight per puzzle: mixed/shared residual quartiles 0.5 / 1 / 1.5 / 2.5, multiplicative and tiny 0.2,
 independent 1. Shipped in the annealing kernel payload; research kernels unchanged. Regenerate after big harvests.
 
+## R22 – Parallel tempering over triwalk states (`tools/screen/r22_pt.py`). **Pilot failed.**
+
+6 replicas (T 0.25–1.4, dump slack 0–8), 15 s legs; after each leg a replica moves to its latest dumped value set
+(derived and fitted to 48 registers), then neighbours swap by the replica-exchange Metropolis rule. 40 rounds
+(10 min, 6 cores) on scored_0001 / 0917 / 0750 / 0795: 216 / 195 / 99 / 171, all equal to the best. The hot
+replicas never move far: they sit at best + 1 … 3 (0001: 218, 216, 219×4), so the exchange only shuffles states of
+the same funnel. Together with R17/R18 this rules out "same moves, better schedule". Score 125,113 (all recent gains
+come from the public-notebook harvest).
+
 ## Next ideas (not yet tested)
 
 0. ~~MCM / Hcub re-synthesis of the mid layer~~ (R12, failed) (Voronenko & Püschel 2007): fix each target's final form t = X·Y ± c,
