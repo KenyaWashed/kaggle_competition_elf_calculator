@@ -210,6 +210,12 @@ scratch). Since the s0 shard (3 h, 1,587 runs, R21 weights) also gained 0, more 
 the lever is a from-scratch constructor that lands within a few % of the best, followed by annealing (next).
 Score 125,081.
 
+## R24 – From-scratch lineage + annealing (seqsyn → 6 × 150 s triwalk, ). **Pilot failed.**
+
+scored_0001 (best 216): 406–410 → 368–380; scored_0520 (best 162): 270–287 → 247–261, 3 seeds each, flat after 2 legs.
+Annealing removes only ~10 % of a from-scratch program and stalls ~70 % above the best: a new lineage must be built
+near-best by the constructor itself; annealing cannot bridge the gap. Score 125,064.
+
 ## Next ideas (not yet tested)
 
 0. ~~MCM / Hcub re-synthesis of the mid layer~~ (R12, failed) (Voronenko & Püschel 2007): fix each target's final form t = X·Y ± c,
