@@ -466,7 +466,7 @@ struct Engine {
             if (schedule(out, 3, 60000)) { best = c; bestProg = out; bestSet = orderedSet(); stDown++; feasSet = bestSet; }
         }
     }
-    double pu0 = 0, pu1 = 0; int cycles = 1, trace = 0, chkEvery = 0, chkIters = 4000; ll stBack = 0;
+    double pu0 = 0, pu1 = 0; int bestK = 1; int cycles = 1, trace = 0, chkEvery = 0, chkIters = 4000; ll stBack = 0;
     void run(double secs, double resetEvery) {
         double t0 = now(), tReset = t0, pUpCur = 0; int cyc = 0, lastTr = -1; memset(mark, 0, sizeof mark); memset(mark2, 0, sizeof mark2); memset(mark3, 255, sizeof mark3);
         const double pUp0 = exp(-1.0 / T); feasSet = bestSet; if (nal >= 150) chkEvery = 400;
@@ -483,6 +483,11 @@ struct Engine {
             if (rbFrac > 0 && (it & 15) == 0 && rbTime < rbFrac * (now() - t0)) { double tb0 = now(); rebuildMove(); rbTime += now() - tb0; if (pt.used > pt.mask * 0.6) rebuildPairs(); }
             u64 w = pt.cand[rng(pt.cand.size())];
             if (big > 0 && rng.u() < big) for (int q = 0; q < 5; q++) { u64 w2 = pt.cand[rng(pt.cand.size())]; if (w2 > w) w = w2; }
+            if (bestK > 1) {   // R23: best-of-K proposal, the candidate with the most derivations among K samples
+                u64 bw = 0; int bn = -1;
+                for (int q = 0; q < bestK; q++) { u64 w2 = q ? pt.cand[rng(pt.cand.size())] : w; if (w2 == 1 || look(w2) >= 0) continue;
+                    enumerate(w2); int n = 0; for (int i = 0; i < nrel; i++) n += rel[i].k < 4 ? 2 : 1; if (n > bn) { bn = n; bw = w2; } }
+                if (bn < 0) continue; w = bw; }
             if (w == 1 || look(w) >= 0) continue;
             stProp++;
             enumerate(w);
@@ -521,11 +526,11 @@ struct Engine {
 };
 
 int main(int argc, char** argv) {
-    double tper = 10, T = 0.25, reset = 5; u64 seed = 1; int cap = 2, verbose = 0, cycles = 1, trace = 0, dumpS = -1, dumpM = 0; double pu0 = 0, pu1 = 1e-5, big = 0, rbFrac = 0, deepP = 0;
+    double tper = 10, T = 0.25, reset = 5; u64 seed = 1; int cap = 2, verbose = 0, bestK = 1, cycles = 1, trace = 0, dumpS = -1, dumpM = 0; double pu0 = 0, pu1 = 1e-5, big = 0, rbFrac = 0, deepP = 0;
     for (int i = 1; i < argc; i++) { string a = argv[i];
         if (a == "--time") tper = atof(argv[++i]); else if (a == "--seed") seed = atoll(argv[++i]); else if (a == "--T") T = atof(argv[++i]);
         else if (a == "--cap") cap = atoi(argv[++i]); else if (a == "--reset") reset = atof(argv[++i]); else if (a == "--verbose") verbose = 1; else if (a == "--cpu") CPU_CLOCK = true;
-        else if (a == "--pu0") pu0 = atof(argv[++i]); else if (a == "--pu1") pu1 = atof(argv[++i]); else if (a == "--big") big = atof(argv[++i]); else if (a == "--rb") rbFrac = atof(argv[++i]); else if (a == "--deep") deepP = atof(argv[++i]); else if (a == "--cycles") cycles = atoi(argv[++i]); else if (a == "--trace") trace = atoi(argv[++i]); else if (a == "--dump") { dumpS = atoi(argv[++i]); dumpM = atoi(argv[++i]); } }
+        else if (a == "--pu0") pu0 = atof(argv[++i]); else if (a == "--pu1") pu1 = atof(argv[++i]); else if (a == "--big") big = atof(argv[++i]); else if (a == "--rb") rbFrac = atof(argv[++i]); else if (a == "--deep") deepP = atof(argv[++i]); else if (a == "--cycles") cycles = atoi(argv[++i]); else if (a == "--trace") trace = atoi(argv[++i]); else if (a == "--bestk") bestK = atoi(argv[++i]); else if (a == "--dump") { dumpS = atoi(argv[++i]); dumpM = atoi(argv[++i]); } }
     ios::sync_with_stdio(false);
     Puzzle p; u64 idx = 0;
     while (readPuzzle(cin, p)) {
@@ -536,7 +541,7 @@ int main(int argc, char** argv) {
         for (auto& x : p.prog) { u64 a = regs[x[1]], b = regs[x[2]], r = x[0] == '+' ? a + b : x[0] == '-' ? a - b : x[0] == '*' ? a * b : (b ? a / b : 0); regs[x[3]] = r; if (!r) bad = true; if (seen.insert(r).second) S.push_back(r); }
         for (u64 t : p.targets) if (!seen.count(t)) bad = true;
         if (bad || S.size() + p.start.size() > MV - 8) { cerr << p.id << " skipped\n"; continue; }
-        E->T = T; E->big = big; E->rbFrac = rbFrac; E->deepP = deepP; E->cap = cap; E->pu0 = pu0; E->pu1 = pu1; E->cycles = cycles; E->trace = trace; E->dumpSlack = dumpS; E->dumpMax = dumpM; E->best = p.prog.size(); E->bestProg = p.prog; E->bestSet = S;
+        E->T = T; E->big = big; E->rbFrac = rbFrac; E->deepP = deepP; E->cap = cap; E->pu0 = pu0; E->pu1 = pu1; E->cycles = cycles; E->trace = trace; E->bestK = bestK; E->dumpSlack = dumpS; E->dumpMax = dumpM; E->best = p.prog.size(); E->bestProg = p.prog; E->bestSet = S;
         E->loadSet(S);
         if (!E->closureOK(-1)) { cerr << p.id << " closure-fail\n"; continue; }
         int c0 = E->cost(); E->pruneAll(-1); E->onState();

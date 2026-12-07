@@ -197,6 +197,19 @@ replicas never move far: they sit at best + 1 … 3 (0001: 218, 216, 219×4), so
 the same funnel. Together with R17/R18 this rules out "same moves, better schedule". Score 125,113 (all recent gains
 come from the public-notebook harvest).
 
+## R23 – Best-of-K proposals in triwalk (`triwalk --bestk K`, `tools/screen/r23_bestk.py`). **Pilot failed; key finding.**
+
+Proposal change: sample K candidate values, enumerate each, walk the one with the most derivations (default K = 1,
+production unchanged). Benchmark: recover the public improvements of the last harvests, starting from the older
+programs (`best_before_harvest.csv`, 8 puzzles 4–8 ops longer than now), 60 s × 3 seeds: K = 1, 4, 8 all stay at
+the old length (3,990 = 3,990 = 3,990); plain triwalk 20 s also 173 → 173 on scored_0645.
+**Finding:** the public improvements are complete rewrites, not local moves. Old vs new value sets: 0645 kept 7 of
+173, 0712 kept 4, 0397 kept 9, 0733 kept 0, independent puzzles 23–50; shared 0424 62. Annealing (ours and public)
+only polishes a lineage; the gains come from new lineages built elsewhere. wj engines need a seed tape (no output from
+scratch). Since the s0 shard (3 h, 1,587 runs, R21 weights) also gained 0, more polishing compute is worth ~nothing;
+the lever is a from-scratch constructor that lands within a few % of the best, followed by annealing (next).
+Score 125,081.
+
 ## Next ideas (not yet tested)
 
 0. ~~MCM / Hcub re-synthesis of the mid layer~~ (R12, failed) (Voronenko & Püschel 2007): fix each target's final form t = X·Y ± c,
