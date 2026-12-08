@@ -216,6 +216,10 @@ scored_0001 (best 216): 406–410 → 368–380; scored_0520 (best 162): 270–2
 Annealing removes only ~10 % of a from-scratch program and stalls ~70 % above the best: a new lineage must be built
 near-best by the constructor itself; annealing cannot bridge the gap. Score 125,064.
 
+## R25 – Half-ruin constructive LNS (keep cones of 50 % targets, seqsyn rebuilds the rest, triwalk 4 × 120 s, `tools/screen/r25_halfruin.py`). **Pilot failed.**
+
+Kept 128–169 values, repaired 233–417 ops (best 162 / 216); 5 of 6 did not fit 48 registers, the one that fit (0520) annealed 233 → 191.
+Constructive repair of half the targets already costs ~1.5× their share: same gap as R24, only halved. Score 125,036.
 ## Next ideas (not yet tested)
 
 0. ~~MCM / Hcub re-synthesis of the mid layer~~ (R12, failed) (Voronenko & Püschel 2007): fix each target's final form t = X·Y ± c,
