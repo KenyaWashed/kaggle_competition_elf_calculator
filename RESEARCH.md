@@ -220,6 +220,10 @@ near-best by the constructor itself; annealing cannot bridge the gap. Score 125,
 
 Kept 128–169 values, repaired 233–417 ops (best 162 / 216); 5 of 6 did not fit 48 registers, the one that fit (0520) annealed 233 → 191.
 Constructive repair of half the targets already costs ~1.5× their share: same gap as R24, only halved. Score 125,036.
+## R26 – Shared-pool Horner / mixed-radix constructor (t = (x0·x1 ± y1)·x2 ± y2 …, x, y from one pool, `tools/screen/r26_horner.py`). **Pilot failed.**
+
+Optimistic op count (2 ops add ≤ log2(2m²) bits, best pool size m): 0001 279 vs 216, 0051 335 vs 260, 0520 226 vs 162, 0750 176 vs 99.
+Even the bound is 29–78 % above the best (~7 bits per op needed): no scale-up. Score 125,036.
 ## Next ideas (not yet tested)
 
 0. ~~MCM / Hcub re-synthesis of the mid layer~~ (R12, failed) (Voronenko & Püschel 2007): fix each target's final form t = X·Y ± c,
