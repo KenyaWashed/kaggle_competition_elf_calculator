@@ -224,6 +224,12 @@ Constructive repair of half the targets already costs ~1.5× their share: same g
 
 Optimistic op count (2 ops add ≤ log2(2m²) bits, best pool size m): 0001 279 vs 216, 0051 335 vs 260, 0520 226 vs 162, 0750 176 vs 99.
 Even the bound is 29–78 % above the best (~7 bits per op needed): no scale-up. Score 125,036.
+## R24 / R25 – Cross-lineage exact recombination and multi-lineage seeded wj (`tools/screen/r24_*.py`). **Pilots failed.**
+
+816 puzzles have public programs within best+3 sharing < 60 % of the best's values. 8 puzzles with 5–6 such lineages:
+CP-SAT over the union (240 s) OPTIMAL = best on 7, FEASIBLE 103 (bound 102) on 0152; wj seeded with best + 4 other
+lineages (6 runs × 240 s): all equal to the best.
+
 ## Next ideas (not yet tested)
 
 0. ~~MCM / Hcub re-synthesis of the mid layer~~ (R12, failed) (Voronenko & Püschel 2007): fix each target's final form t = X·Y ± c,
