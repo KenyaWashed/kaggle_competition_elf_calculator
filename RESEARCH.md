@@ -257,3 +257,7 @@ Frontier programs are already algebraically clean, so local term rewriting gives
 
 All 11 puzzles ≤ 7 ops with helper slack (0485 … 0883) proved optimal at length L−1 in < 1 s (register-free relaxation).
 16–17-op puzzles (0149, 0892, 0901, 0971): 60 s timeouts. Windows Python missing → no harvest this run. Score 124,942.
+## R29 – Exact-division target lifting t = (a op b) / d, a, b, d outside t's exclusive cone (`tools/screen/r29_divlift.py`). **Pilot failed.**
+
+All 1,000 best programs, 7,762 targets with exclusive cone ≥ 3 ops: 0 two-op division re-derivations (sanity: 506 equal-cost forms at cone 1).
+Division lifting gives nothing; no Kaggle harvest this run (no Python with kaggle on Windows/WSL). Score 124,942.
