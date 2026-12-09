@@ -244,3 +244,7 @@ lineages (6 runs × 240 s): all equal to the best.
    Expected ~0.2–0.5 instructions per target on independent if registers allow.
 4. Restart-from-scratch constructive builds for independent puzzles with a designed pool (values spread over all
    scales), then anneal — new basins rather than polishing the public one.
+## R27 – Algebraic rewrite pass on the value DAG (distributive factoring a·x ± a·y → a·(x ± y), shared-summand cancellation, `tools/screen/r27_rewrite.py`). **Pilot failed.**
+
+All 1,000 best programs: 0 factorable product pairs (both fan-out 1), 6 shared-summand pairs, none cancelling; 1 duplicate value.
+Frontier programs are already algebraically clean, so local term rewriting gives 0. Harvest 2026-12-09: +87 (eldlabl0 61). Score 124,942.
