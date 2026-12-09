@@ -253,3 +253,7 @@ lineages (6 runs × 240 s): all equal to the best.
 
 All 1,000 best programs: 0 factorable product pairs (both fan-out 1), 6 shared-summand pairs, none cancelling; 1 duplicate value.
 Frontier programs are already algebraically clean, so local term rewriting gives 0. Harvest 2026-12-09: +87 (eldlabl0 61). Score 124,942.
+## R28 – Exact IDDFS over value sets for small puzzles (`tools/screen/r28_exact_small.py`). **Pilot failed.**
+
+All 11 puzzles ≤ 7 ops with helper slack (0485 … 0883) proved optimal at length L−1 in < 1 s (register-free relaxation).
+16–17-op puzzles (0149, 0892, 0901, 0971): 60 s timeouts. Windows Python missing → no harvest this run. Score 124,942.
