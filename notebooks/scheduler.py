@@ -229,7 +229,9 @@ def tick(a, api, user, P, st):
     # TPU: reserved for Santa (its TPU VM host has many CPU cores): research kernel, the other half of the puzzles
     tref = f"{user}/{PREFIX}rtpu"
     if a.tpu and ours.get(tref) not in ACTIVE:
-        if launch_research(api, user, a.tpu_hours, a.research_secs, slug=f"{PREFIX}rtpu", shard="1/2", accel="tpu"):
+        ok = (launch(api, user, f"{PREFIX}rtpu", "0/1", a.tpu_hours, a.secs, accel="tpu") if a.tpu_mode == "anneal"
+              else launch_research(api, user, a.tpu_hours, a.research_secs, slug=f"{PREFIX}rtpu", shard="1/2", accel="tpu"))
+        if ok:
             st["collected"][tref] = False; log("launched santa26-elf-rtpu (TPU research)", f"{a.tpu_hours} h")
         else:
             log("TPU busy: retry next tick")
@@ -269,6 +271,8 @@ def main():
     ap.add_argument("--rank", type=int, default=3)
     ap.add_argument("--team", default=None)
     ap.add_argument("--tpu", type=int, default=1, help="1: keep one Santa TPU session running")
+    ap.add_argument("--tpu-mode", choices=["anneal", "research"], default="anneal",
+                    help="anneal: triwalk + wj over all puzzles (R21 weights); research: CP-SAT recombination")
     ap.add_argument("--tpu-hours", type=float, default=8.5, help="Kaggle TPU sessions stop at 9 h")
     ap.add_argument("--research", type=int, default=1, help="1: keep the research kernel (new methods) running")
     ap.add_argument("--research-hours", type=float, default=11.0)

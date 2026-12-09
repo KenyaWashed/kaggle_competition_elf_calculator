@@ -230,6 +230,11 @@ Even the bound is 29–78 % above the best (~7 bits per op needed): no scale-up.
 CP-SAT over the union (240 s) OPTIMAL = best on 7, FEASIBLE 103 (bound 102) on 0152; wj seeded with best + 4 other
 lineages (6 runs × 240 s): all equal to the best.
 
+## R26 / R27 – Annealing other public lineages; annealing with 64 registers then fitting to 48 (`tools/screen/r26_run.py`). **Pilots failed.**
+
+8 puzzles, 240 s: other lineages reach the best length (ties on 0153, 0525, 0152, 0229, 0407, 0423) but never below;
+64-register walks give exactly the best on all 8. TPU slot switched to annealing over all puzzles (`--tpu-mode anneal`).
+
 ## Next ideas (not yet tested)
 
 0. ~~MCM / Hcub re-synthesis of the mid layer~~ (R12, failed) (Voronenko & Püschel 2007): fix each target's final form t = X·Y ± c,
