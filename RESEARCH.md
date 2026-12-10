@@ -261,3 +261,7 @@ All 11 puzzles ≤ 7 ops with helper slack (0485 … 0883) proved optimal at len
 
 All 1,000 best programs, 7,762 targets with exclusive cone ≥ 3 ops: 0 two-op division re-derivations (sanity: 506 equal-cost forms at cone 1).
 Division lifting gives nothing; no Kaggle harvest this run (no Python with kaggle on Windows/WSL). Score 124,942.
+## R30 – Cross-puzzle affine isomorphism / program transplant (target sets equal up to k·T + c, shared start sets, `tools/screen/r30_iso.py`). **Pilot failed.**
+
+All 1,000 puzzles: 0 scale groups, 1 shift / 1 affine group (tiny puzzles 0365/0537/0600/0931, already optimal); 36 identical start sets, 1 pair with target overlap (2 values).
+No transplantable structure across puzzles; no Kaggle harvest this run (no kaggle client). Score 124,921.
