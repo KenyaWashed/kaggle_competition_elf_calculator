@@ -265,3 +265,7 @@ Division lifting gives nothing; no Kaggle harvest this run (no Python with kaggl
 
 All 1,000 puzzles: 0 scale groups, 1 shift / 1 affine group (tiny puzzles 0365/0537/0600/0931, already optimal); 36 identical start sets, 1 pair with target overlap (2 values).
 No transplantable structure across puzzles; no Kaggle harvest this run (no kaggle client). Score 124,921.
+## R31 – Out-of-order re-derivation: target rebuilt in 1–2 ops from any value outside its cone and not depending on it, DAG reordered (`tools/screen/r31_ooo.py`). **Pilot failed.**
+
+All 1,000 best programs, 14,124 targets with exclusive cone ≥ 2: 0 valid 1-op / 2-op re-derivations (2 hits were inexact divisions).
+Frontier is closed under reordered short re-derivations. Harvest 2026-12-10: +81 (ghazarosbarseghyan91 58). Score 124,840.
