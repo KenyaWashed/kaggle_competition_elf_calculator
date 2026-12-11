@@ -235,6 +235,8 @@ lineages (6 runs × 240 s): all equal to the best.
 8 puzzles, 240 s: other lineages reach the best length (ties on 0153, 0525, 0152, 0229, 0407, 0423) but never below;
 64-register walks give exactly the best on all 8. TPU slot switched to annealing over all puzzles (`--tpu-mode anneal`).
 
+## R29 – Wide cross-lineage CP-SAT (48 puzzles, lineages within best+5, 60 s, 12 workers). **0 gains.**
+
 ## Next ideas (not yet tested)
 
 0. ~~MCM / Hcub re-synthesis of the mid layer~~ (R12, failed) (Voronenko & Püschel 2007): fix each target's final form t = X·Y ± c,

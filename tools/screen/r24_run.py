@@ -13,7 +13,7 @@ for k, progs in pool.items():
     p = P[k]; b = len(S[k]); got = None
     if mode == 'A':
         import cpsat_recomb as C
-        ops, info = C.solve(p, progs, S[k], secs, 6, acc(p), rounds=5); got = info.pop('prog', None)
+        ops, info = C.solve(p, progs, S[k], secs, int(__import__("os").environ.get("W", 6)), acc(p), rounds=5); got = info.pop('prog', None)
         extra = (info.get('status'), info.get('obj'), info.get('bound'))
     else:
         from concurrent.futures import ThreadPoolExecutor
