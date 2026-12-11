@@ -279,3 +279,7 @@ Frontier is closed under 1-op internal re-derivations; no Kaggle harvest this ru
 
 All 1,000 best programs, 6,436 intermediates tested in 58 s: 0 hits.
 Frontier is closed under 2-op internal re-derivations. Harvest 2026-12-11: +43 (sefacicek46 36). Score 124,797.
+## R34 – Joint pair re-derivation through a new shared helper: two nodes u, v with joint exclusive cone ≥ 4 rebuilt as h = a op b, u = h op x, v = h op y, all operands outside the joint cone and not descending from u or v (`tools/screen/r34_pairhelper.py`). **Pilot failed.**
+
+All 1,000 best programs, 2,104,335 node pairs tested in 368 s: 0 hits.
+Frontier is closed under 3-op shared-helper pair rebuilds. Harvest 2026-12-11: +43 (sefacicek46 36). Score 124,797.
