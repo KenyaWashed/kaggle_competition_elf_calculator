@@ -275,3 +275,7 @@ Frontier is closed under reordered short re-derivations. Harvest 2026-12-10: +81
 
 All 1,000 best programs, 20,373 intermediates tested in 11 s: 12 hits, all inexact divisions → 0 valid.
 Frontier is closed under 1-op internal re-derivations; no Kaggle harvest this run (no kaggle client). Score 124,840.
+## R33 – Internal-node 2-op re-derivation: intermediate with exclusive cone ≥ 3 rebuilt as (a op b) op x, a, b, x outside its cone and not descending from it, exact division only (`tools/screen/r33_internal2.py`). **Pilot failed.**
+
+All 1,000 best programs, 6,436 intermediates tested in 58 s: 0 hits.
+Frontier is closed under 2-op internal re-derivations. Harvest 2026-12-11: +43 (sefacicek46 36). Score 124,797.
