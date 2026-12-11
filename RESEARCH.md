@@ -269,3 +269,7 @@ No transplantable structure across puzzles; no Kaggle harvest this run (no kaggl
 
 All 1,000 best programs, 14,124 targets with exclusive cone ≥ 2: 0 valid 1-op / 2-op re-derivations (2 hits were inexact divisions).
 Frontier is closed under reordered short re-derivations. Harvest 2026-12-10: +81 (ghazarosbarseghyan91 58). Score 124,840.
+## R32 – Internal-node re-derivation: non-target intermediate with exclusive cone ≥ 2 rebuilt in 1 op from any value outside its cone and not descending from it (`tools/screen/r32_internal.py`). **Pilot failed.**
+
+All 1,000 best programs, 20,373 intermediates tested in 11 s: 12 hits, all inexact divisions → 0 valid.
+Frontier is closed under 1-op internal re-derivations; no Kaggle harvest this run (no kaggle client). Score 124,840.
