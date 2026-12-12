@@ -283,3 +283,7 @@ Frontier is closed under 2-op internal re-derivations. Harvest 2026-12-11: +43 (
 
 All 1,000 best programs, 2,104,335 node pairs tested in 368 s: 0 hits.
 Frontier is closed under 3-op shared-helper pair rebuilds. Harvest 2026-12-11: +43 (sefacicek46 36). Score 124,797.
+## R35 – Re-association subset match: maximal single-fanout +/− and ×/÷ trees flattened to signed leaves, any ≥ 2-leaf subset whose sum (product/quotient) equals a value available outside the tree and not descending from its root (`tools/screen/r35_reassoc.py`). **Pilot failed.**
+
+All 1,000 best programs, 11,078 trees with 3–14 leaves screened in 4 s: 0 hits.
+Frontier is closed under re-associated subset reuse; no Kaggle harvest this run (no kaggle client). Score 124,797.
