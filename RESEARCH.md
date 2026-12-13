@@ -287,3 +287,7 @@ Frontier is closed under 3-op shared-helper pair rebuilds. Harvest 2026-12-11: +
 
 All 1,000 best programs, 11,078 trees with 3–14 leaves screened in 4 s: 0 hits.
 Frontier is closed under re-associated subset reuse; no Kaggle harvest this run (no kaggle client). Score 124,797.
+## R36 – Balanced 3-op re-derivation: intermediate with exclusive cone ≥ 4 rebuilt as (a op b) op (c op d), all operands outside its cone and not descending from it, exact division only (`tools/screen/r36_balanced3.py`). **Pilot failed.**
+
+All 1,000 best programs, 2,249 intermediates tested in 477 s: 0 hits.
+Frontier is closed under balanced 3-op re-derivations; no Kaggle harvest this run (no kaggle client). Score 124,797.
