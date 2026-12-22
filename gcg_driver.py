@@ -5,6 +5,7 @@ strictly shorter, replayed program is written to --best at once. Resumable: fini
 """
 import argparse
 import csv
+import itertools
 import json
 import os
 import random
@@ -48,10 +49,14 @@ def main():
     random.Random(a.seed).shuffle(ids)
     ids.sort(key=lambda k: done.get(k, 0))   # stable: least-run puzzles first, random within
     print(len(ids), "puzzles", flush=True)
-    t_end, lock, it = time.time() + a.hours * 3600, threading.Lock(), iter(ids)
+    if not ids:
+        return
+    t_end, lock, it = time.time() + a.hours * 3600, threading.Lock(), itertools.cycle(ids)   # another pass with new seeds when time is left
 
     def one(k):
-        seed = 1000 * a.seed + done.get(k, 0)
+        with lock:
+            seed = 1000 * a.seed + done.get(k, 0)
+            done[k] = done.get(k, 0) + 1
         r = subprocess.run([syn, "--time", "5", "--budget", "2000000", "--seed", str(seed)],
                            input=encode(k, P[k], best[k]), capture_output=True, text=True, timeout=300)
         start = parse_results(r.stdout)[0][1]
@@ -79,9 +84,7 @@ def main():
     def worker(_):
         while time.time() + a.secs < t_end:
             with lock:
-                k = next(it, None)
-            if k is None:
-                return
+                k = next(it)
             try:
                 one(k)
             except Exception as e:
