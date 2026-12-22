@@ -317,3 +317,7 @@ Four puzzles below 3.9 instructions per target for which someone published a len
 
 R24's stall (~70 % above the best) was triwalk's schedule, not the starts: gcg closes the gap in 10 minutes on 3 of 4 (within 1 of the best).
 Starting from our best gained nothing. 4 puzzles x 1 seed is a small sample. Class below 3.9 per target: 514 puzzles, 41,598 instructions. Score 124,139.
+
+Wide run (`gcg_driver.py`, random puzzles out of the 393 with ≥ 40 instructions and < 3.9 per target, one 600 s single-thread run each from a rough start):
+44 runs, 7.3 core-hours: **2 gains** (scored_0073 108 → 107, scored_0879 96 → 95), 22 ties, 9 runs one longer, 11 runs 3–28 longer.
+About 1 instruction per 3.7 core-hours. All 5 puzzles below 80 instructions tied. Score 124,137.
