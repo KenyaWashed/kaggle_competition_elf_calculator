@@ -329,3 +329,8 @@ The other 305 puzzles run on Kaggle (`notebooks/make_gcg_kernel.py`, private CPU
 Slower cooling, 2250 s instead of 600 s, new seeds, 12 random puzzles out of the 50 (≥ 80 instructions) that tied or missed by one:
 **0 gains** in 7.5 core-hours. 2 runs went from one longer to a tie, 1 from a tie to one longer, 9 ended at the same length as the 600 s run.
 Too few runs to rule it out, but no sign that slower cooling beats more puzzles. Ends repeating at our length suggest these are hard to beat with this engine.
+
+Kaggle CPU kernel (4 CPUs, AVX2 build, 11 h): 256 of the other 305 puzzles, one 600 s run each: **0 gains**, 75 ties (29 %, against 42 % in our container),
+65 one longer, 116 runs 2–41 longer. The AVX2 build is only about 7 % slower than AVX-512 in a 40 s side-by-side test here, so it does not explain the gap;
+the speed of Kaggle's cores was not measured. All 600 s runs together: 344 runs, 57 core-hours, 3 gains (0.9 %), 1 instruction per 19 core-hours.
+**Verdict: stop wide gcg runs.** The first batches' 3.4 % rested on 3 events. 49 puzzles were never run. Score 124,136.
