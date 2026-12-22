@@ -325,3 +325,7 @@ About 1 instruction per 3.7 core-hours. All 5 puzzles below 80 instructions tied
 Second batch, the next 44 puzzles: **1 gain** (scored_0604 104 → 103), 15 ties, 14 one longer, 14 runs 2–40 longer.
 Both batches: 88 runs, 14.7 core-hours, 3 gains (3.4 %), about 1 instruction per 5 core-hours. Score 124,136.
 The other 305 puzzles run on Kaggle (`notebooks/make_gcg_kernel.py`, private CPU kernel, started 2026-12-22).
+
+Slower cooling, 2250 s instead of 600 s, new seeds, 12 random puzzles out of the 50 (≥ 80 instructions) that tied or missed by one:
+**0 gains** in 7.5 core-hours. 2 runs went from one longer to a tie, 1 from a tie to one longer, 9 ended at the same length as the 600 s run.
+Too few runs to rule it out, but no sign that slower cooling beats more puzzles. Ends repeating at our length suggest these are hard to beat with this engine.
