@@ -305,8 +305,15 @@ R14 only tried t = C2 ∘ C2 and dismissed depth 6 because it "needs C3". Unwind
 only |y − c| < 2^56 plus exact quotients makes the 6-op search take 10–30 s per target instead of hours (it re-finds an original 6-op tree).
 Census at 124,321: no exclusive cone > 7; 195 targets with cone 7, 558 with cone 6.
 5 ops: 101 targets of ≤ 50 bits with cone ≥ 6: 0 hits. 6 ops: 67 of the 195 cone-7 targets: 0 hits. Not scaled up.
-## Next: slow cooling from independent rough starts (not tested here)
+## R38 – Slow cooling from rough starts (fleongg's `gcg`, Apache-2.0, dataset `fleongg/santa-2026-slow-cooling-engine-and-programs`). **Pilot: 1 gain.**
 
-fleongg's public Apache-2.0 engine `gcg` (dataset `fleongg/santa-2026-slow-cooling-engine-and-programs`) reports 57 improvements on 2026-12-17, many with
-< 10 % of the values shared with the public program, i.e. new lineages. It works best below 3.9 instructions per target (514 puzzles, 41,598 instructions).
-This contradicts the conclusion of R24 (triwalk from rough starts). Candidate to replace triwalk in the Kaggle shards after a pilot.
+Four puzzles below 3.9 instructions per target for which someone published a length 1 shorter than ours; one 600 s run per start, s 1 → 0.01.
+| puzzle | our best | rough start (seqsyn) → end | from our best → end |
+|---|---|---|---|
+| scored_0035 | 99 | 168 → **98** | 99 |
+| scored_0176 | 97 | 162 → 97 | 97 |
+| scored_0821 | 89 | 127 → 90 | 89 |
+| scored_0757 | 118 | 194 → 125 | 118 |
+
+R24's stall (~70 % above the best) was triwalk's schedule, not the starts: gcg closes the gap in 10 minutes on 3 of 4 (within 1 of the best).
+Starting from our best gained nothing. 4 puzzles x 1 seed is a small sample. Class below 3.9 per target: 514 puzzles, 41,598 instructions. Score 124,139.
