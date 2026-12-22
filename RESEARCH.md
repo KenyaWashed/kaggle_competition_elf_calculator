@@ -291,3 +291,22 @@ Frontier is closed under re-associated subset reuse; no Kaggle harvest this run 
 
 All 1,000 best programs, 2,249 intermediates tested in 477 s: 0 hits.
 Frontier is closed under balanced 3-op re-derivations; no Kaggle harvest this run (no kaggle client). Score 124,797.
+## Harvest 2026-12-22 – the scheduler was losing gains; public datasets added
+
+The cloud scheduler found 124,308 (12-19) and 124,175 (12-20) but dropped both: the state upload hit HTTP 429 and the tick died before
+publishing; on 12-21 one NaN program cell aborted the harvest. GitHub starts the cron only every 3–7 h, so the "hour % 3, minute < 30" window
+rarely matched either. Fixed in `notebooks/scheduler.py` / `harvest.py` (tests in `tests/`); harvest now also reads public datasets.
+Scan (200 newest notebooks + 86 datasets, then 701 notebooks over 60 days, 308 of those downloads refused by 429): 124,321 → 124,141 → 124,140.
+This equals the best public total seen in any notebook or dataset that day. Leaderboard: 119,119 / 119,366 / 119,482.
+## R37 – Target-side meet in the middle, 5–6 new instructions (`engines/chainx.cpp`). **Pilot failed.**
+
+R14 only tried t = C2 ∘ C2 and dismissed depth 6 because it "needs C3". Unwinding the target instead needs only C2:
+(C2∘C1)∘V (5 ops) and (C2∘C1)∘C1, (C2∘C2)∘V, ((C2∘C1)∘V)∘V (6 ops). Hits spread evenly over the scales of the last lookup z, so testing
+only |y − c| < 2^56 plus exact quotients makes the 6-op search take 10–30 s per target instead of hours (it re-finds an original 6-op tree).
+Census at 124,321: no exclusive cone > 7; 195 targets with cone 7, 558 with cone 6.
+5 ops: 101 targets of ≤ 50 bits with cone ≥ 6: 0 hits. 6 ops: 67 of the 195 cone-7 targets: 0 hits. Not scaled up.
+## Next: slow cooling from independent rough starts (not tested here)
+
+fleongg's public Apache-2.0 engine `gcg` (dataset `fleongg/santa-2026-slow-cooling-engine-and-programs`) reports 57 improvements on 2026-12-17, many with
+< 10 % of the values shared with the public program, i.e. new lineages. It works best below 3.9 instructions per target (514 puzzles, 41,598 instructions).
+This contradicts the conclusion of R24 (triwalk from rough starts). Candidate to replace triwalk in the Kaggle shards after a pilot.

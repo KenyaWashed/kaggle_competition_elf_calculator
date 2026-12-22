@@ -13,7 +13,7 @@ Score = total number of instructions (lower is better).
 | `engines/triwalk.cpp` | value-set annealing engine (goodpjw2008, Apache-2.0, see `engines/NOTICE.md`) |
 | `train.py` | training loop: anneal best programs, keep strictly shorter replay-verified ones, stop at a score or leaderboard rank |
 | `notebooks/santa2026_train.ipynb` | Kaggle notebook running `train.py` for ~11 h (`make_notebook.py` regenerates it) |
-| `data/` | `public_best.csv` (best public programs, 125,258). Put the competition files `puzzles.csv`, `practice_puzzles.csv` here yourself: the rules do not allow redistributing them, so they are git-ignored |
+| `data/` | `public_best.csv` (best public programs, 124,140 on 2026-12-22). Put the competition files `puzzles.csv`, `practice_puzzles.csv` here yourself: the rules do not allow redistributing them, so they are git-ignored |
 
 ## Run locally (Linux / WSL)
 
