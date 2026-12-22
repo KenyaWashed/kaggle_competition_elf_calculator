@@ -321,3 +321,7 @@ Starting from our best gained nothing. 4 puzzles x 1 seed is a small sample. Cla
 Wide run (`gcg_driver.py`, random puzzles out of the 393 with ≥ 40 instructions and < 3.9 per target, one 600 s single-thread run each from a rough start):
 44 runs, 7.3 core-hours: **2 gains** (scored_0073 108 → 107, scored_0879 96 → 95), 22 ties, 9 runs one longer, 11 runs 3–28 longer.
 About 1 instruction per 3.7 core-hours. All 5 puzzles below 80 instructions tied. Score 124,137.
+
+Second batch, the next 44 puzzles: **1 gain** (scored_0604 104 → 103), 15 ties, 14 one longer, 14 runs 2–40 longer.
+Both batches: 88 runs, 14.7 core-hours, 3 gains (3.4 %), about 1 instruction per 5 core-hours. Score 124,136.
+The other 305 puzzles run on Kaggle (`notebooks/make_gcg_kernel.py`, private CPU kernel, started 2026-12-22).
