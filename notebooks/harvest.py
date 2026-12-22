@@ -75,6 +75,37 @@ def read_programs(path, P):
     return out
 
 
+def take(P, best, folder, ref, took):
+    """Replay every program found in folder's CSV files; keep the shorter valid ones in best. Returns the gain."""
+    gain = 0
+    for f in glob.glob(os.path.join(folder, "**", "*.csv"), recursive=True):
+        if os.path.getsize(f) > 200 * 2**20:
+            continue
+        for pid, prog in read_programs(f, P).items():
+            if (pid not in best or len(prog) < len(best[pid])) and valid(P[pid], prog):
+                gain += (len(best[pid]) - len(prog)) if pid in best else 0
+                best[pid] = prog
+                took[ref] = took.get(ref, 0) + 1
+    return gain
+
+
+def recent_datasets(api, cutoff, budget, pages, max_mb=60):
+    """Public datasets about the competition updated since cutoff (they are often fresher than notebook outputs)."""
+    refs = []
+    for q in ("santa 2026", "elf calculator"):
+        for page in range(1, pages + 1):
+            ds = retry(lambda: api.dataset_list(search=q, sort_by="updated", page=page), budget)
+            if not ds:
+                break
+            for d in ds:
+                t = d.last_updated.replace(tzinfo=None) if d.last_updated else None
+                name = (d.ref + " " + (d.title or "")).lower()
+                if d.ref not in refs and ("santa" in name or "elf" in name) and "santa26-elf-" not in name \
+                        and (t is None or t >= cutoff) and (d.total_bytes or 0) <= max_mb * 2**20:
+                    refs.append(d.ref)
+    return refs
+
+
 def harvest(api, P, best_path, days=3, pages=3, log=print, own_prefix="santa26-elf-"):
     best = load_submission(best_path) if os.path.exists(best_path) else {}
     base_dir = os.path.join(ROOT, "external", "harvest")
@@ -107,22 +138,29 @@ def harvest(api, P, best_path, days=3, pages=3, log=print, own_prefix="santa26-e
             retry(lambda: api.kernels_output(ref, path=d, quiet=True), budget)
         except Exception:
             failed += 1  # files downloaded before the error are still used
-        for f in glob.glob(os.path.join(d, "**", "*.csv"), recursive=True):
-            if os.path.getsize(f) > 200 * 2**20:
-                continue
-            for pid, prog in read_programs(f, P).items():
-                if pid not in best or len(prog) < len(best[pid]):
-                    if valid(P[pid], prog):
-                        gain += (len(best[pid]) - len(prog)) if pid in best else 0
-                        best[pid] = prog
-                        took[ref] = took.get(ref, 0) + 1
+        gain += take(P, best, d, ref, took)
         shutil.rmtree(d, ignore_errors=True)  # keep disk small; programs live in best.csv
+    try:
+        dsets = recent_datasets(api, cutoff, budget, max(1, pages // 2))
+    except Exception as e:
+        log("harvest: dataset list failed", repr(e)[:100])
+        dsets = []
+    for ref in dsets:
+        d = os.path.join(base_dir, "ds__" + ref.replace("/", "__"))
+        shutil.rmtree(d, ignore_errors=True)
+        os.makedirs(d)
+        try:
+            retry(lambda: api.dataset_download_files(ref, path=d, unzip=True, quiet=True), budget)
+        except Exception:
+            failed += 1
+        gain += take(P, best, d, "dataset " + ref, took)
+        shutil.rmtree(d, ignore_errors=True)
     ids = sorted(P)
     if all(k in best for k in ids):
         write_submission(best_path, best, ids)
         write_submission(os.path.join(ROOT, "submission.csv"), best, ids)
     total = sum(len(best[k]) for k in ids if k in best)
-    log(f"harvest: {len(refs)} public notebooks ({failed} downloads failed), gain {gain}, from {took}")
+    log(f"harvest: {len(refs)} public notebooks, {len(dsets)} datasets ({failed} downloads failed), gain {gain}, from {took}")
     return total, gain
 
 

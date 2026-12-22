@@ -75,7 +75,7 @@ class Harvest(unittest.TestCase):
                 raise HTTPErr(fail.pop(0))
             with open(os.path.join(path, "s.csv"), "w") as f:
                 f.write('id,program\na,"%s"\n' % cell.replace('"', '""'))
-        api = mock.Mock(kernels_list=lambda **k: [K], kernels_output=out)
+        api = mock.Mock(kernels_list=lambda **k: [K], kernels_output=out, dataset_list=lambda **k: [])
         with tempfile.TemporaryDirectory() as d, mock.patch("time.sleep"), mock.patch.object(H, "ROOT", d):
             best = os.path.join(d, "best.csv")
             write_submission(best, {"a": self.GOOD * 2}, ["a"])
@@ -89,6 +89,18 @@ class Harvest(unittest.TestCase):
 
     def test_shorter_program_is_taken_after_rate_limit(self):
         self.assertEqual(self.run_with('[["+",0,1,2]]', fail=[429]), self.GOOD)
+
+    def test_shorter_program_from_a_public_dataset(self):
+        D = mock.Mock(ref="x/santa-2026-programs", title="t", last_updated=None, total_bytes=1)
+
+        def dl(ref, path, unzip, quiet):
+            write_submission(os.path.join(path, "p.csv"), {"a": self.GOOD}, ["a"])
+        api = mock.Mock(kernels_list=lambda **k: [], dataset_list=lambda search, sort_by, page: [D] if page == 1 else [],
+                        dataset_download_files=dl)
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(H, "ROOT", d):
+            best = os.path.join(d, "best.csv")
+            write_submission(best, {"a": self.GOOD * 2}, ["a"])
+            self.assertEqual(H.harvest(api, self.P, best, pages=4, log=lambda *a: None), (1, 1))
 
 
 class Due(unittest.TestCase):
