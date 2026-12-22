@@ -12,6 +12,7 @@ import json
 import os
 import shutil
 import sys
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -19,6 +20,34 @@ from elf.sim import check, load_puzzles, load_submission, write_submission  # no
 
 csv.field_size_limit(2**31 - 1)
 COMP = "santa-2026"
+
+
+def http_code(e):
+    return getattr(getattr(e, "response", None), "status_code", None) or getattr(e, "status", None)
+
+
+def retry(fn, budget):
+    """Call fn(); on HTTP 429 wait and try again. budget = [seconds of waiting left], shared between calls."""
+    wait = 15
+    while True:
+        try:
+            return fn()
+        except Exception as e:
+            if http_code(e) != 429 or budget[0] <= 0:
+                raise
+            ra = str((getattr(e.response, "headers", None) or {}).get("Retry-After", "")) if hasattr(e, "response") else ""
+            pause = min(max(int(ra), 5) if ra.isdigit() else wait, budget[0])
+            budget[0] -= pause
+            time.sleep(pause)
+            wait = min(wait * 2, 240)
+
+
+def valid(puzzle, prog):
+    """check() for untrusted programs: any malformed value counts as invalid."""
+    try:
+        return check(puzzle, prog)[0]
+    except Exception:
+        return False
 
 
 def read_programs(path, P):
@@ -36,7 +65,9 @@ def read_programs(path, P):
             for row in r:
                 if len(row) > max(iid, ip) and row[iid] in P:
                     try:
-                        out[row[iid]] = json.loads(row[ip])
+                        prog = json.loads(row[ip])
+                        if isinstance(prog, list):  # empty cells arrive as NaN (float)
+                            out[row[iid]] = prog
                     except Exception:
                         pass
     except Exception:
@@ -50,9 +81,11 @@ def harvest(api, P, best_path, days=3, pages=3, log=print, own_prefix="santa26-e
     os.makedirs(base_dir, exist_ok=True)
     cutoff = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) - dt.timedelta(days=days)
     refs = []
+    budget = [900]  # seconds of rate-limit waiting per harvest
+    failed = 0
     for page in range(1, pages + 1):
         try:
-            ks = api.kernels_list(competition=COMP, sort_by="dateRun", page=page, page_size=50)
+            ks = retry(lambda: api.kernels_list(competition=COMP, sort_by="dateRun", page=page, page_size=50), budget)
         except Exception as e:
             log("harvest: list failed", repr(e)[:100])
             break
@@ -71,20 +104,15 @@ def harvest(api, P, best_path, days=3, pages=3, log=print, own_prefix="santa26-e
         shutil.rmtree(d, ignore_errors=True)
         os.makedirs(d)
         try:
-            api.kernels_output(ref, path=d, quiet=True)
-        except TypeError:
-            try:
-                api.kernels_output(ref, path=d)
-            except Exception:
-                continue
+            retry(lambda: api.kernels_output(ref, path=d, quiet=True), budget)
         except Exception:
-            continue
+            failed += 1  # files downloaded before the error are still used
         for f in glob.glob(os.path.join(d, "**", "*.csv"), recursive=True):
             if os.path.getsize(f) > 200 * 2**20:
                 continue
             for pid, prog in read_programs(f, P).items():
                 if pid not in best or len(prog) < len(best[pid]):
-                    if check(P[pid], prog)[0]:
+                    if valid(P[pid], prog):
                         gain += (len(best[pid]) - len(prog)) if pid in best else 0
                         best[pid] = prog
                         took[ref] = took.get(ref, 0) + 1
@@ -94,7 +122,7 @@ def harvest(api, P, best_path, days=3, pages=3, log=print, own_prefix="santa26-e
         write_submission(best_path, best, ids)
         write_submission(os.path.join(ROOT, "submission.csv"), best, ids)
     total = sum(len(best[k]) for k in ids if k in best)
-    log(f"harvest: {len(refs)} public notebooks, gain {gain}, from {took}")
+    log(f"harvest: {len(refs)} public notebooks ({failed} downloads failed), gain {gain}, from {took}")
     return total, gain
 
 

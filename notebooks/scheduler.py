@@ -24,6 +24,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from elf.sim import check, load_puzzles, load_submission, write_submission  # noqa: E402
+from harvest import harvest, http_code, retry  # noqa: E402
 
 COMP = "santa-2026"
 PREFIX = "santa26-elf-"
@@ -119,11 +120,18 @@ def publish_state(api, user, total):
     shutil.copy(BEST, os.path.join(d, "best.csv"))
     json.dump({"title": STATE, "id": f"{user}/{STATE}", "licenses": [{"name": "CC0-1.0"}]},
               open(os.path.join(d, "dataset-metadata.json"), "w"))
+    budget = [1200]  # harvesting just before this often leaves us rate-limited (429)
     try:
-        api.dataset_status(f"{user}/{STATE}")
-        api.dataset_create_version(d, version_notes=f"total {total}", quiet=True)
-    except Exception:
-        api.dataset_create_new(d, public=False, quiet=True)
+        retry(lambda: api.dataset_status(f"{user}/{STATE}"), budget)
+        exists = True
+    except Exception as e:
+        if http_code(e) not in (403, 404):
+            raise
+        exists = False
+    if exists:
+        retry(lambda: api.dataset_create_version(d, version_notes=f"total {total}", quiet=True), budget)
+    else:
+        retry(lambda: api.dataset_create_new(d, public=False, quiet=True), budget)
     for _ in range(20):  # wait until the new version is usable as an input
         time.sleep(15)
         try:
@@ -157,6 +165,13 @@ def launch_research(api, user, hours, secs, slug=f"{PREFIX}research", shard="0/2
     return True
 
 
+def harvest_due(st, every_hours, now):
+    """Cloud ticks keep no state and GitHub starts them hours apart, so each one harvests."""
+    if every_hours <= 0:
+        return False
+    return bool(st.get("stateless")) or now.timestamp() - st.get("last_harvest", 0) > every_hours * 3600
+
+
 def tick(a, api, user, P, st):
     refs = set(recent_kernels(api)) | {f"{user}/{PREFIX}s{i}" for i in range(a.shards)} | {f"{user}/{LEGACY}", f"{user}/{PREFIX}research", f"{user}/{PREFIX}rtpu"}
     stat = {r: status_of(api, r) for r in refs}
@@ -185,17 +200,12 @@ def tick(a, api, user, P, st):
             st["collected"][r] = True
     # public frontier: shortest program of every recently run public notebook
     hgain = 0
-    now = time.time()
-    if a.harvest_hours > 0:
-        if st.get("stateless"):
-            due = dt.datetime.now(dt.timezone.utc).hour % int(a.harvest_hours) == 0 and dt.datetime.now(dt.timezone.utc).minute < 30
-        else:
-            due = now - st.get("last_harvest", 0) > a.harvest_hours * 3600
-        if due:
-            from harvest import harvest
-            broad = dt.datetime.now(dt.timezone.utc).hour == 0   # once a day: 60 days, 20 pages (found +2 on 2026-12-04)
-            _, hgain = harvest(api, P, BEST, days=60 if broad else 2, pages=20 if broad else 2, log=log)
-            st["last_harvest"] = now
+    now = dt.datetime.now(dt.timezone.utc)
+    if harvest_due(st, a.harvest_hours, now):
+        # about once a day: 60 days, 20 pages (found +2 on 2026-12-04)
+        broad = now.hour < 4
+        _, hgain = harvest(api, P, BEST, days=60 if broad else 2, pages=20 if broad else 2, log=log)
+        st["last_harvest"] = now.timestamp()
     # results pushed by the Colab notebook (private dataset <user>/santa26-elf-colab)
     cdir = os.path.join(ROOT, "work", "colab_out")
     try:
@@ -310,11 +320,14 @@ def main():
         st["published"] = True  # state dataset is already the starting point: publish only on gain
         st["stateless"] = True
     while True:
+        failed = False
         try:
             tick(a, api, user, P, st)
         except Exception as e:
-            import traceback; log("tick failed:", traceback.format_exc()[-800:])
+            import traceback; log("tick failed:", traceback.format_exc()[-800:]); failed = True
         json.dump(st, open(STATE_FILE, "w"), indent=1)
+        if a.cmd == "tick" and failed:
+            sys.exit(1)  # show the workflow run as failed
         if a.cmd == "tick" or st.get("stopped"):
             break
         time.sleep(a.every * 60)
