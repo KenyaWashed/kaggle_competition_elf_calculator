@@ -334,3 +334,8 @@ Kaggle CPU kernel (4 CPUs, AVX2 build, 11 h): 256 of the other 305 puzzles, one 
 65 one longer, 116 runs 2–41 longer. The AVX2 build is only about 7 % slower than AVX-512 in a 40 s side-by-side test here, so it does not explain the gap;
 the speed of Kaggle's cores was not measured. All 600 s runs together: 344 runs, 57 core-hours, 3 gains (0.9 %), 1 instruction per 19 core-hours.
 **Verdict: stop wide gcg runs.** The first batches' 3.4 % rested on 3 events. 49 puzzles were never run. Score 124,136.
+
+## Harvest 2026-12-23: 124,136 → **123,882**
+
+First scheduler run with the 429 fix (100 notebooks, 23 datasets, 0 failed downloads). The gain comes from the public notebook
+`moranzavdi/santa-2026-o-engine-log`: 181 puzzles shorter than ours, 254 instructions, at most 4 on one puzzle. All 1,000 programs replayed valid.
